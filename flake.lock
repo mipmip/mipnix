@@ -97,26 +97,6 @@
         "type": "github"
       }
     },
-    "atuin-threads-tui": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794865796,
-        "narHash": "sha256-ouWHW+cYfr5dU1tKgHOiEvrzn7BVnUIGQ07Lp5eu0ew=",
-        "owner": "mipmip",
-        "repo": "atuin-threads-tui",
-        "rev": "b9654aa3783692987d8268ea8dca3877a9266946",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mipmip",
-        "repo": "atuin-threads-tui",
-        "type": "github"
-      }
-    },
     "bdwgc-src": {
       "flake": false,
       "locked": {
@@ -1869,6 +1849,26 @@
         "type": "github"
       }
     },
+    "ook": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796057540,
+        "narHash": "sha256-eMpMrR8+V8uN5sWhlmt3ih7u20mW+nXsiu9pz4kdSXY=",
+        "owner": "mipmip",
+        "repo": "ook",
+        "rev": "8ef7e00be3327c5f37ada913d2ffd40bb9fa964e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mipmip",
+        "repo": "ook",
+        "type": "github"
+      }
+    },
     "opencode-beans": {
       "inputs": {
         "nixpkgs": [
@@ -2079,7 +2079,6 @@
         "agenix": "agenix",
         "ags": "ags",
         "aoe": "aoe",
-        "atuin-threads-tui": "atuin-threads-tui",
         "beandex": "beandex",
         "beans-listmod": "beans-listmod",
         "beans-nvim": "beans-nvim",
@@ -2125,6 +2124,7 @@
         "nixpkgs-zonnehoed": "nixpkgs-zonnehoed",
         "nixvim": "nixvim",
         "nping": "nping",
+        "ook": "ook",
         "opencode-beans": "opencode-beans",
         "opencode-openspec-sidepanel": "opencode-openspec-sidepanel",
         "opencode-vim-navigation": "opencode-vim-navigation",

@@ -75,14 +75,21 @@ lighthouse or relay.
 ### Requirement: Outbound-only firewall posture
 
 A member SHALL accept no inbound traffic from the LUWOPI network, and SHALL be
-able to open connections to any group service. The NixOS firewall SHALL open no
-port on the `nebula.luwopi` interface.
+able to open connections to any group service whose server-side firewall
+permits it. The NixOS firewall SHALL open no port on the `nebula.luwopi`
+interface.
 
-#### Scenario: Group services are reachable
+#### Scenario: Allowed service port is reachable
 
-- **WHEN** a member opens a connection to `192.168.200.2` on a served port
+- **WHEN** a member opens a connection to `192.168.200.2:8085`
 - **THEN** the connection SHALL succeed and its replies SHALL return without an
   inbound rule
+
+#### Scenario: Server-side firewall still applies
+
+- **WHEN** a member opens a connection to `192.168.200.2:8080` or `:11434`
+- **THEN** the connection SHALL not connect, because arcana-one opens only its
+  selected ports on the tunnel
 
 #### Scenario: The member is not exposed
 

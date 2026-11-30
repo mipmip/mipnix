@@ -68,6 +68,15 @@ Alternative rejected: copying arcana-one's inbound `any/any`. That posture fits
 a server that serves the group; on a personal laptop it exposes every listening
 port to every group member.
 
+### The server's firewall stays authoritative
+
+Arcana-one's Nebula inbound is `any/any`, but its NixOS firewall opens only
+22, 53, 80, 443, 8085 and 8088. A member can therefore reach `8085` by IP, while
+`8080` and `11434` time out. Opening the AI service ports would mean editing and
+redeploying the shared server, which this change deliberately does not do. The
+services behind blocked ports stay available through the existing frp
+subdomains.
+
 ### Identity file names derived from the host name
 
 The includable reads `nebula-luwopi-<hostname>.crt.age` and
@@ -115,8 +124,9 @@ issued by the group administrator, stored under its own secret names.
    the entries to `secrets.nix` with recipients `pim`, `delliebellie` and
    `peterspav`.
 2. Add the includable and enable it on delliebellie. Deploy and verify: the
-   `nebula@luwopi` unit is active, the lighthouse at `192.168.200.1` is
-   reachable, and arcana-one answers on `192.168.200.2`.
+   `nebula@luwopi` unit is active, the lighthouse handshake completes, and
+   arcana-one answers on `192.168.200.2:8085`. Ports `8080` and `11434` remain
+   blocked by arcana-one's firewall.
 3. Once peterspav's certificate arrives, encrypt it under peterspav's secret
    names, enable the includable there and deploy.
 4. Rollback: set the enable option to false and redeploy. The interface and

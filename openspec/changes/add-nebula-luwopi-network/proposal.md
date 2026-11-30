@@ -24,9 +24,11 @@ issuers differ.
 - Peterspav joins with its own identity. A certificate for that host must be
   requested from the group administrator; the two hosts must not share one
   certificate.
-- Membership is outbound-only. Members reach group services by IP. Nothing on
-  a member is exposed to the group network: Nebula inbound rules are empty and
-  the NixOS firewall opens no port on `nebula.luwopi`.
+- Membership is outbound-only. Members reach the group services that
+  arcana-one opens on the tunnel; arcana-one's host firewall still decides
+  which ports, so 8080 and 11434 stay behind the existing frp subdomains.
+  Nothing on a member is exposed to the group network: Nebula inbound rules
+  are empty and the NixOS firewall opens no port on `nebula.luwopi`.
 - The new secrets are encrypted to `pim`, `delliebellie` and `peterspav` only.
 - No change to arcana-one, to the group's CA, or to the mipnix mesh.
 

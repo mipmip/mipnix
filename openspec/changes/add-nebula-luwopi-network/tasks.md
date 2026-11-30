@@ -60,9 +60,10 @@
   `ip address show nebula.luwopi` reports `192.168.200.10/24`, and the log
   records a completed handshake with the lighthouse at `192.168.200.1` (the
   lighthouse does not answer ICMP, so ping is not a valid check).
-- [ ] 4.2 From delliebellie, verify a group service is reachable:
-  `curl -sS -o /dev/null -w '%{http_code}' http://192.168.200.2:8080` returns
-  a response and `curl` to `http://192.168.200.2:11434` reaches ollama.
+- [x] 4.2 From delliebellie, verify a group service is reachable:
+  `nc -zv 192.168.200.2 8085` succeeds. Confirm `http://192.168.200.2:8080`
+  and `:11434` stay blocked by arcana-one's host firewall, so those services
+  remain reachable only through the frp subdomains.
 - [x] 4.3 Verify the member is not exposed: from arcana-one, a connection to
   `192.168.200.10` on port 22 must not connect, while delliebellie's
   connection to arcana-one still works.
