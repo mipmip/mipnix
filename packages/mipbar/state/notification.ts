@@ -76,6 +76,16 @@ export function screenshotPath(
   return isAbsolutePath(notification.image) ? notification.image : fallback
 }
 
+export function displayedImagePath(
+  notification: NotificationRecord,
+  fallback: string,
+): string {
+  const path = isScreenshot(notification)
+    ? screenshotPath(notification, fallback)
+    : notification.image
+  return isAbsolutePath(path) ? path : ""
+}
+
 export function themedIcon(notification: NotificationRecord): string | null {
   if (notification.image !== "" && !isAbsolutePath(notification.image)) {
     return notification.image

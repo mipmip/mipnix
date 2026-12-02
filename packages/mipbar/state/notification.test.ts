@@ -1,4 +1,5 @@
 import {
+  displayedImagePath,
   isScreenshot,
   parseCache,
   parseNotifyLine,
@@ -232,6 +233,50 @@ group("screenshot detection", () => {
   ok(
     oddActions !== null && !isScreenshot(oddActions),
     "incomplete action pair is no screenshot",
+  )
+})
+
+group("displayed image path", () => {
+  const last = "/home/pim/.cache/hyprshot/last"
+  eq(
+    displayedImagePath(shot, last),
+    "/home/pim/Pictures/Screenshots/2026-10-23-120000_hyprshot.png",
+    "screenshot with an image path",
+  )
+  eq(
+    displayedImagePath({ ...shot, image: "" }, last),
+    last,
+    "screenshot falls back to the recorded capture",
+  )
+  eq(
+    displayedImagePath({ ...shot, image: "relative.png" }, last),
+    last,
+    "screenshot with a relative image uses the capture",
+  )
+  eq(
+    displayedImagePath({ ...shot, actions: [], image: "/tmp/photo.jpg" }, last),
+    "/tmp/photo.jpg",
+    "generic card with an absolute image",
+  )
+  eq(
+    displayedImagePath({ ...shot, actions: [], image: "dialog-information" }, last),
+    "",
+    "themed icon has no displayed path",
+  )
+  eq(
+    displayedImagePath({ ...shot, actions: [], image: "" }, last),
+    "",
+    "inline image data has no displayed path",
+  )
+  eq(
+    displayedImagePath({ ...shot, actions: [], image: "relative.png" }, last),
+    "",
+    "relative path is not displayed",
+  )
+  eq(
+    displayedImagePath({ ...shot, image: "" }, "relative.png"),
+    "",
+    "relative capture fallback is not displayed",
   )
 })
 
