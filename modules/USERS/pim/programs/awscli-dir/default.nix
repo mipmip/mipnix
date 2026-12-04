@@ -138,6 +138,11 @@ inputs,
          role_arn="arn:aws:iam::393573040164:role/landing_zone_devops_administrator";
          source_profile="technative";
        };
+       "profile bassielabs" = {
+         region = "eu-central-1";
+         output = "table";
+         group = "Bassielabs";
+       };
      }
      // builtins.listToAttrs (builtins.map (account: {
         name = "profile ${normalize_string account.customer_name}-${normalize_string (account_name account)}";
