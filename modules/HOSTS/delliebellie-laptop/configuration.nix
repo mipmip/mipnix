@@ -125,24 +125,27 @@ in
       pulse.enable = true;
     };
 
-    environment.etc."libcamera/ipa/simple/ov01a10.yaml".text = ''
-      %YAML 1.1
-      ---
-      version: 1
-      algorithms:
-        - BlackLevel:
-            blackLevel: 4096
-        - Awb:
-        - Ccm:
-            ccms:
-              - ct: 6500
-                ccm: [  1.4206, -0.3522, -0.0684,
-                       -0.1794,  1.2478, -0.0684,
-                       -0.1794, -0.3522,  1.5316 ]
-        - Adjust:
-        - Agc:
-      ...
-    '';
+    environment.etc."libcamera/ipa/simple/ov01a10.yaml".source = ./ov01a10.yaml;
+
+    environment.systemPackages = [
+      (pkgs.stdenvNoCC.mkDerivation {
+        name = "camtune";
+        src = ./camtune.py;
+        dontUnpack = true;
+        nativeBuildInputs = [ pkgs.wrapGAppsHook3 pkgs.gobject-introspection ];
+        buildInputs = [
+          (pkgs.python3.withPackages (p: [ p.pygobject3 ]))
+          pkgs.gtk3
+          pkgs.gst_all_1.gstreamer
+          pkgs.gst_all_1.gst-plugins-base
+          pkgs.gst_all_1.gst-plugins-good
+          pkgs.libcamera
+        ];
+        installPhase = ''
+          install -Dm755 $src $out/bin/camtune
+        '';
+      })
+    ];
 
     systemd.user.services.wireplumber.environment.LIBCAMERA_IPA_CONFIG_PATH = "/etc/libcamera/ipa";
 
