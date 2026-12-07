@@ -18,7 +18,9 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gst", "1.0")
-from gi.repository import GLib, Gst, Gtk
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gst, Gtk
 
 LUMA = (0.299, 0.587, 0.114)
 
@@ -76,15 +78,14 @@ class CamTune(Gtk.Window):
         self.restart_id = 0
         self.pipeline = None
         self.src = None
-
-        self.sink = Gst.ElementFactory.make("gtksink", "sink")
-        if self.sink is None:
-            sys.exit("gtksink not available")
+        self.frame = None
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         box.set_border_width(8)
         self.add(box)
-        box.pack_start(self.sink.props.widget, True, True, 0)
+        self.view = Gtk.DrawingArea()
+        self.view.connect("draw", self.on_draw)
+        box.pack_start(self.view, True, True, 0)
 
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
         box.pack_start(grid, False, False, 0)
@@ -124,13 +125,12 @@ class CamTune(Gtk.Window):
 
     def start(self):
         self.write_workfile()
-        self.pipeline = Gst.Pipeline.new("camtune")
-        self.src = Gst.ElementFactory.make("libcamerasrc", "src")
-        convert = Gst.ElementFactory.make("videoconvert", "convert")
-        for element in (self.src, convert, self.sink):
-            self.pipeline.add(element)
-        self.src.link(convert)
-        convert.link(self.sink)
+        self.pipeline = Gst.parse_launch(
+            "libcamerasrc name=src ! videoconvert ! video/x-raw,format=RGBA "
+            "! appsink name=sink emit-signals=true max-buffers=1 drop=true sync=false"
+        )
+        self.src = self.pipeline.get_by_name("src")
+        self.pipeline.get_by_name("sink").connect("new-sample", self.on_sample)
         bus = self.pipeline.get_bus()
         bus.add_signal_watch()
         bus.connect("message::error", self.on_error)
@@ -142,7 +142,6 @@ class CamTune(Gtk.Window):
             return
         self.pipeline.set_state(Gst.State.NULL)
         self.pipeline.get_bus().remove_signal_watch()
-        self.pipeline.remove(self.sink)
         self.pipeline = None
         self.src = None
 
@@ -152,6 +151,39 @@ class CamTune(Gtk.Window):
         self.stop()
         self.start()
         self.status.set_text(str(TUNING))
+        return False
+
+    def on_sample(self, sink):
+        sample = sink.emit("pull-sample")
+        caps = sample.get_caps().get_structure(0)
+        width = caps.get_value("width")
+        height = caps.get_value("height")
+        buffer = sample.get_buffer()
+        data = GLib.Bytes.new(buffer.extract_dup(0, buffer.get_size()))
+        pixbuf = GdkPixbuf.Pixbuf.new_from_bytes(
+            data, GdkPixbuf.Colorspace.RGB, True, 8, width, height, width * 4
+        )
+        GLib.idle_add(self.show_frame, pixbuf)
+        return Gst.FlowReturn.OK
+
+    def show_frame(self, pixbuf):
+        self.frame = pixbuf
+        self.view.queue_draw()
+        return False
+
+    def on_draw(self, widget, cr):
+        if self.frame is None:
+            return False
+        area_w = widget.get_allocated_width()
+        area_h = widget.get_allocated_height()
+        scale = min(area_w / self.frame.get_width(), area_h / self.frame.get_height())
+        cr.translate(
+            (area_w - self.frame.get_width() * scale) / 2,
+            (area_h - self.frame.get_height() * scale) / 2,
+        )
+        cr.scale(scale, scale)
+        Gdk.cairo_set_source_pixbuf(cr, self.frame, 0, 0)
+        cr.paint()
         return False
 
     def on_sat(self, scale):
