@@ -125,6 +125,27 @@ in
       pulse.enable = true;
     };
 
+    environment.etc."libcamera/ipa/simple/ov01a10.yaml".text = ''
+      %YAML 1.1
+      ---
+      version: 1
+      algorithms:
+        - BlackLevel:
+            blackLevel: 4096
+        - Awb:
+        - Ccm:
+            ccms:
+              - ct: 6500
+                ccm: [  1.4206, -0.3522, -0.0684,
+                       -0.1794,  1.2478, -0.0684,
+                       -0.1794, -0.3522,  1.5316 ]
+        - Adjust:
+        - Agc:
+      ...
+    '';
+
+    systemd.user.services.wireplumber.environment.LIBCAMERA_IPA_CONFIG_PATH = "/etc/libcamera/ipa";
+
     services.openssh.enable = true;
     nixpkgs.config.allowUnfree = true;
 
