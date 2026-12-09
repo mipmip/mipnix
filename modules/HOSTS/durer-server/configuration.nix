@@ -347,7 +347,6 @@ in
       site = {
         enable = true;
         domain = "mintglasinlood.nl";
-        tls = false;
       };
     };
 
