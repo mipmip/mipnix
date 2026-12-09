@@ -23,7 +23,7 @@ setup_aws_key(){
 
 make_command "txn_aws_update" "update AWS account info from technative"
 txn_aws_update(){
-  aws-mfa --profile technative --device arn:aws:iam::521402697040:mfa/pim@technative.nl
+  rbw code "AWS TechNative" | aws-mfa --profile technative --device arn:aws:iam::521402697040:mfa/pim@technative.nl
   aws --profile=technative-web_dns s3 cp s3://docs-mcs.technative.eu-longhorn/managed_service_accounts.json ~/.aws/
   echo "Don't forget to run home-manager again"
 }

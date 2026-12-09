@@ -138,10 +138,7 @@
               devices = lib.attrNames peers;
               ignorePatterns = ignore;
 
-              # receiveonly stops edits made ON the hub from propagating. It says
-              # nothing about deletions arriving FROM a member: versioning is
-              # what covers those. Both are set, for different reasons.
-              type = if cfg.hub then "receiveonly" else "sendreceive";
+              type = "sendreceive";
             }
             // lib.optionalAttrs cfg.hub {
               # Staggered rather than trashcan: several machines write here, so

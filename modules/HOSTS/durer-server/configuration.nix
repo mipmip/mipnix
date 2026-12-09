@@ -342,9 +342,13 @@ in
       enable = true;
       domain = "v3.studio-mint.shop";
       port = 3003;
-      maintenanceMode = false;
       shopInbox = "post@pimsnel.com";
       environmentFile = config.age.secrets."studio-mint-v3-env".path;
+      site = {
+        enable = true;
+        domain = "mintglasinlood.nl";
+        tls = false;
+      };
     };
 
     # --- umami analytics (migrated as-is from AWS; see MIGRATION.md) ---

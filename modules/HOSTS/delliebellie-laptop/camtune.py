@@ -22,7 +22,16 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gst, Gtk
 
-LUMA = (0.299, 0.587, 0.114)
+RGB2YCBCR = (
+    (0.256788235294, 0.504129411765, 0.0979058823529),
+    (-0.148223529412, -0.290992156863, 0.439215686275),
+    (0.439215686275, -0.367788235294, -0.0714274509804),
+)
+YCBCR2RGB = (
+    (1.16438356164, 0, 1.59602678571),
+    (1.16438356164, -0.391762290094, -0.812967647235),
+    (1.16438356164, 2.01723214285, 0),
+)
 
 TEMPLATE = """%YAML 1.1
 ---
@@ -43,15 +52,24 @@ algorithms:
 """
 
 
-def ccm(sat):
-    rows = []
-    for i in range(3):
-        rows.append([(1 - sat) * LUMA[j] + (sat if i == j else 0) for j in range(3)])
-    return rows
+def matmul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
 
 
-def render(black, sat):
-    m = ccm(sat)
+def diag(x, y, z):
+    return [[x, 0, 0], [0, y, 0], [0, 0, z]]
+
+
+def saturation_matrix(sat):
+    return matmul(matmul(YCBCR2RGB, diag(1, sat, sat)), RGB2YCBCR)
+
+
+def ccm(sat, red, blue):
+    return matmul(saturation_matrix(sat), diag(red, 1, blue))
+
+
+def render(black, sat, red, blue):
+    m = ccm(sat, red, blue)
     return TEMPLATE.format(
         black=int(black),
         r0=m[0][0], r1=m[0][1], r2=m[0][2],
@@ -63,9 +81,17 @@ def render(black, sat):
 def load():
     text = TUNING.read_text() if TUNING.exists() else ""
     black = re.search(r"blackLevel:\s*(\d+)", text)
-    m00 = re.search(r"ccm:\s*\[\s*(-?[\d.]+)", text)
-    sat = (float(m00.group(1)) - LUMA[0]) / (1 - LUMA[0]) if m00 else 1.0
-    return (int(black.group(1)) if black else 4096), sat
+    black = int(black.group(1)) if black else 4096
+    found = re.search(r"ccm:\s*\[([^\]]*)\]", text)
+    if not found:
+        return black, 1.0, 1.0, 1.0
+    v = [float(x) for x in found.group(1).replace(",", " ").split()]
+    m = [v[0:3], v[3:6], v[6:9]]
+    base = saturation_matrix(0)
+    step = [[a - b for a, b in zip(r1, r0)] for r1, r0 in zip(saturation_matrix(1), base)]
+    sat = (m[0][1] - base[0][1]) / step[0][1]
+    s = saturation_matrix(sat)
+    return black, sat, m[0][0] / s[0][0], m[2][2] / s[2][2]
 
 
 class CamTune(Gtk.Window):
@@ -74,7 +100,7 @@ class CamTune(Gtk.Window):
         self.set_default_size(960, 720)
         self.connect("destroy", self.quit)
 
-        black, sat = load()
+        black, sat, red, blue = load()
         self.restart_id = 0
         self.pipeline = None
         self.src = None
@@ -94,7 +120,13 @@ class CamTune(Gtk.Window):
         self.sat.connect("value-changed", self.on_sat)
 
         self.black = self.slider(grid, 1, "Black level", 0, 8192, 64, black, 0)
-        self.black.connect("value-changed", self.on_black)
+        self.black.connect("value-changed", self.on_restart)
+
+        self.red = self.slider(grid, 2, "White balance red", 0.5, 2.0, 0.01, red, 2)
+        self.red.connect("value-changed", self.on_restart)
+
+        self.blue = self.slider(grid, 3, "White balance blue", 0.5, 2.0, 0.01, blue, 2)
+        self.blue.connect("value-changed", self.on_restart)
 
         buttons = Gtk.Box(spacing=6)
         box.pack_start(buttons, False, False, 0)
@@ -121,7 +153,7 @@ class CamTune(Gtk.Window):
     def write_workfile(self):
         simple = WORKDIR / "simple"
         simple.mkdir(exist_ok=True)
-        (simple / "ov01a10.yaml").write_text(render(self.black.get_value(), 1.0))
+        (simple / "ov01a10.yaml").write_text(render(self.black.get_value(), 1.0, self.red.get_value(), self.blue.get_value()))
 
     def start(self):
         self.write_workfile()
@@ -190,18 +222,25 @@ class CamTune(Gtk.Window):
         if self.src is not None:
             self.src.set_property("saturation", scale.get_value())
 
-    def on_black(self, _scale):
+    def on_restart(self, _scale):
         if self.restart_id:
             GLib.source_remove(self.restart_id)
         self.restart_id = GLib.timeout_add(500, self.restart)
 
     def on_reset(self, _button):
-        black, sat = load()
+        black, sat, red, blue = load()
         self.sat.set_value(sat)
         self.black.set_value(black)
+        self.red.set_value(red)
+        self.blue.set_value(blue)
 
     def on_save(self, _button):
-        TUNING.write_text(render(self.black.get_value(), self.sat.get_value()))
+        TUNING.write_text(render(
+            self.black.get_value(),
+            self.sat.get_value(),
+            self.red.get_value(),
+            self.blue.get_value(),
+        ))
         self.status.set_text(f"saved {TUNING.name}, rebuild to apply")
 
     def on_error(self, _bus, message):
