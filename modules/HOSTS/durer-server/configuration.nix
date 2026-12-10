@@ -340,14 +340,12 @@ in
 
     services.studio-mint-v3 = {
       enable = true;
-      domain = "v3.studio-mint.shop";
+      domain = "mintglasinlood.nl";
       port = 3003;
       shopInbox = "mintglasinlood@gmail.com";
       environmentFile = config.age.secrets."studio-mint-v3-env".path;
-      site = {
-        enable = true;
-        domain = "mintglasinlood.nl";
-      };
+      site.enable = true;
+      redirectDomains = [ "v3.studio-mint.shop" ];
     };
 
     # --- umami analytics (migrated as-is from AWS; see MIGRATION.md) ---

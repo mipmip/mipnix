@@ -2297,11 +2297,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796832813,
-        "narHash": "sha256-6zwTAIn4YEpMobLvJC7LHue+QUbkfqbxZ1KRt/dMBY4=",
+        "lastModified": 1796861524,
+        "narHash": "sha256-tK1s+XboVNZrILQHsd0QGacla5nCHXGxz7gSshMw67A=",
         "ref": "refs/heads/main",
-        "rev": "a37fd1c6d9c577785e2fe6d5aca812988ed885f9",
-        "revCount": 169,
+        "rev": "b6f0ad09db0567f5baffc776fddc667787ff80a3",
+        "revCount": 171,
         "type": "git",
         "url": "ssh://git@github.com/mintglasinlood/v3.studio-mint.shop.git"
       },
