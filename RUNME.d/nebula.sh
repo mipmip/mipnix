@@ -309,3 +309,149 @@ NEBEOF
   gum style --border normal --padding "1 2" --border-foreground 212 "${_summary[@]}"
   echo
 }
+
+make_command "nebula_renew_ca" "Create a new nebula CA and re-sign every node signed by the old one"
+nebula_renew_ca(){
+  with_age_identity _nebula_renew_ca_inner
+}
+_nebula_renew_ca_inner(){
+  local tool
+  for tool in gum nebula-cert age agenix python3; do
+    if ! command -v "$tool" &> /dev/null; then
+      echo "Error: $tool is not installed"
+      return 1
+    fi
+  done
+
+  local WORK
+  WORK=$(mktemp -d -t nebula-renew-XXXXXXXXXX)
+  chmod 700 "$WORK"
+  trap "shred -u \"$WORK\"/*/* \"$WORK\"/* 2>/dev/null; rm -rf \"$WORK\"" RETURN
+  mkdir -m 700 "$WORK/old" "$WORK/new" "$WORK/out"
+
+  if ! age --decrypt -i "$AGE_IDENTITY" ./secrets/nebula-ca.crt.age > "$WORK/old/ca.crt"; then
+    echo "Error: Failed to decrypt old CA certificate"
+    return 1
+  fi
+
+  local OLD_CA_JSON OLD_FP OLD_NAME OLD_END
+  OLD_CA_JSON=$(nebula-cert print -json -path "$WORK/old/ca.crt")
+  OLD_FP=$(python3 -c "import sys,json; print(json.load(sys.stdin)[0]['fingerprint'])" <<< "$OLD_CA_JSON")
+  OLD_NAME=$(python3 -c "import sys,json; print(json.load(sys.stdin)[0]['details']['name'])" <<< "$OLD_CA_JSON")
+  OLD_END=$(python3 -c "import sys,json; print(json.load(sys.stdin)[0]['details']['notAfter'])" <<< "$OLD_CA_JSON")
+  echo "Old CA: $OLD_NAME (valid until $OLD_END)"
+  echo
+
+  local -a NODES=() SKIPPED=()
+  local -A NODE_NETS=() NODE_GROUPS=() NODE_UNSAFE=()
+  local certfile node json
+  for certfile in ./secrets/nebula-*.crt.age; do
+    node=$(basename "$certfile" .crt.age)
+    node=${node#nebula-}
+    [[ "$node" == "ca" ]] && continue
+    if ! age --decrypt -i "$AGE_IDENTITY" "$certfile" > "$WORK/old/$node.crt" 2>/dev/null; then
+      SKIPPED+=("$node (cannot decrypt)")
+      continue
+    fi
+    json=$(nebula-cert print -json -path "$WORK/old/$node.crt")
+    local fields
+    fields=$(python3 -c '
+import sys, json
+c = json.load(sys.stdin)[0]
+d = c["details"]
+nets = d.get("networks") or d.get("ips") or []
+unsafe = d.get("unsafeNetworks") or d.get("subnets") or []
+print(d["issuer"], d["name"], ",".join(nets) or "-", ",".join(d.get("groups") or []) or "-", ",".join(unsafe) or "-")
+' <<< "$json")
+    local issuer name nets groups unsafe
+    read -r issuer name nets groups unsafe <<< "$fields"
+    if [[ "$issuer" != "$OLD_FP" ]]; then
+      SKIPPED+=("$node (signed by another CA)")
+      continue
+    fi
+    if [[ "$name" != "$node" ]]; then
+      echo "Note: secrets/nebula-$node.crt.age has certificate name '$name'; keeping '$name'"
+    fi
+    NODES+=("$node")
+    NODE_NETS[$node]="$nets"
+    NODE_GROUPS[$node]="$groups"
+    NODE_UNSAFE[$node]="$unsafe"
+    printf "  %-16s %-20s groups=%-20s unsafe=%s\n" "$node" "$nets" "$groups" "$unsafe"
+  done
+  if [[ ${#SKIPPED[@]} -gt 0 ]]; then
+    echo
+    echo "Skipped:"
+    printf "  %s\n" "${SKIPPED[@]}"
+  fi
+  if [[ ${#NODES[@]} -eq 0 ]]; then
+    echo "Error: no nodes signed by the old CA found"
+    return 1
+  fi
+  echo
+
+  local CA_NAME DURATION
+  CA_NAME=$(gum input --prompt "CA name: " --value "$OLD_NAME")
+  [[ -z "$CA_NAME" ]] && { echo "Error: CA name is required"; return 1; }
+  DURATION=$(gum input --prompt "CA duration: " --value "87600h")
+  [[ -z "$DURATION" ]] && { echo "Error: duration is required"; return 1; }
+
+  if ! gum confirm "Create CA '$CA_NAME' ($DURATION) and re-sign ${#NODES[@]} nodes with new keys?"; then
+    echo "Cancelled"
+    return 0
+  fi
+
+  if ! nebula-cert ca -name "$CA_NAME" -duration "$DURATION" -out-crt "$WORK/new/ca.crt" -out-key "$WORK/new/ca.key"; then
+    echo "Error: Failed to create new CA"
+    return 1
+  fi
+
+  local -a args
+  for node in "${NODES[@]}"; do
+    name=$(nebula-cert print -json -path "$WORK/old/$node.crt" | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['details']['name'])")
+    args=(-ca-crt "$WORK/new/ca.crt" -ca-key "$WORK/new/ca.key" -name "$name"
+          -networks "${NODE_NETS[$node]}"
+          -out-crt "$WORK/new/$node.crt" -out-key "$WORK/new/$node.key")
+    [[ "${NODE_GROUPS[$node]}" != "-" ]] && args+=(-groups "${NODE_GROUPS[$node]}")
+    [[ "${NODE_UNSAFE[$node]}" != "-" ]] && args+=(-unsafe-networks "${NODE_UNSAFE[$node]}")
+    if ! nebula-cert sign "${args[@]}"; then
+      echo "Error: Failed to sign $node; nothing in secrets/ was changed"
+      return 1
+    fi
+    if ! nebula-cert verify -ca "$WORK/new/ca.crt" -crt "$WORK/new/$node.crt"; then
+      echo "Error: $node does not verify against the new CA; nothing in secrets/ was changed"
+      return 1
+    fi
+  done
+
+  local f
+  for f in "$WORK"/new/*.crt "$WORK"/new/*.key; do
+    f=$(basename "$f")
+    if ! age --encrypt -R ~/.ssh/id_ed25519.pub < "$WORK/new/$f" > "$WORK/out/nebula-$f.age"; then
+      echo "Error: Failed to encrypt $f; nothing in secrets/ was changed"
+      return 1
+    fi
+  done
+
+  for f in "$WORK"/out/*.age; do
+    install -m 600 "$f" "./secrets/$(basename "$f")"
+  done
+
+  echo
+  echo "Rekeying secrets for all systems..."
+  if ! (cd secrets && agenix --rekey -i "$AGE_IDENTITY"); then
+    echo "Error: rekey failed; run './RUNME.sh rekey' before deploying"
+    return 1
+  fi
+
+  local -a summary=(
+    "✓ New nebula CA '$CA_NAME', valid for $DURATION"
+    "✓ Re-signed: ${NODES[*]}"
+    ""
+    "Remaining manual steps:"
+    "  1. Commit the changes to git"
+    "  2. Deploy every host over LAN or public IP, lighthouse first"
+    "  3. Import the new ca/crt/key in the Nebula app on phones"
+  )
+  gum style --border normal --padding "1 2" --border-foreground 212 "${summary[@]}"
+  echo
+}
