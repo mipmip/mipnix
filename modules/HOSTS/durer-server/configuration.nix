@@ -8,17 +8,6 @@ let
   # function because the DB-dump commands need `pkgs`/`config`; `builtins.attrNames`
   # never forces those values, so the registry calls it with empty args.
   datasetsFor = { pkgs, config }: {
-    durer-voorzetramenshop = {
-      paths = [ "/var/backups/restic/voorzetramenshop.sql" ];
-      keep = [ "--keep-hourly" "24" "--keep-daily" "14" "--keep-monthly" "6" ];
-      prepareCommand = ''
-        install -d -m 0700 /var/backups/restic
-        ${pkgs.util-linux}/bin/runuser -u postgres -- \
-          ${config.services.postgresql.package}/bin/pg_dump voorzetramenshop \
-          > /var/backups/restic/voorzetramenshop.sql
-      '';
-      cleanupCommand = "rm -f /var/backups/restic/voorzetramenshop.sql";
-    };
     durer-studio-mint-v3 = {
       paths = [ "/var/backups/restic/studio-mint-v3.sql" "/var/lib/studio-mint-v3/uploads" ];
       keep = [ "--keep-hourly" "24" "--keep-daily" "14" "--keep-monthly" "6" ];
@@ -82,15 +71,6 @@ in
     description = "Website analytics";
     host = "durer";
     url = "https://umami.pimsnel.com";
-    access = "public";
-    category = "websites";
-  };
-
-  lobby.services.voorzetramenshop = {
-    title = "voorzetramenshop";
-    description = "Webshop (v1)";
-    host = "durer";
-    url = "https://v1.studio-mint.shop";
     access = "public";
     category = "websites";
   };
@@ -197,9 +177,7 @@ in
     };
 
     # --- Studio MINT static sites ---
-    # The apex and v2 are plain HTML served from the store. The shop lives on
-    # v1.studio-mint.shop, claimed by its own module further down, so these
-    # three names and the shop's never collide in virtualHosts.
+    # The apex and v2 are plain HTML served from the store.
     services.nginx.virtualHosts."studio-mint.shop" = {
       enableACME = true;
       forceSSL = true;
@@ -302,39 +280,6 @@ in
       };
     };
 
-    # --- voorzetramenshop webshop ---
-    # Secret decrypted by durer's host key at activation; systemd reads it as
-    # root via EnvironmentFile= before dropping to the service's DynamicUser,
-    # so agenix defaults (root:root, 0400) suffice for both the app and the
-    # migrate oneshot. See secrets/secrets.nix for recipients [ pim durer ].
-    age.secrets."voorzetramenshop-env" = {
-      file = ../../../secrets/voorzetramenshop-env.age;
-    };
-
-    services.voorzetramenshop = {
-      enable = true;
-      # The module builds its vhost from this option, so the shop answers here
-      # and nowhere else. The apex is served by the static site below.
-      domain = "v1.studio-mint.shop";
-      port = 3001;
-      maintenanceMode = true;
-      environmentFile = config.age.secrets."voorzetramenshop-env".path;
-      # The shop pins pnpm_10 because its lockfile is v10, and current nixpkgs
-      # marks pnpm-10.34.0 insecure. Its own flake builds with a bare pkgs
-      # instance where that marker throws, so instantiate its package here
-      # instead: this host's pkgs carries the permittedInsecurePackages entry.
-      package = pkgs.callPackage "${inputs.studio-mint-v1}/nix/package.nix" {
-        pnpm = pkgs.pnpm_10;
-      };
-    };
-
-    # Let Auth.js derive its base URL from the (nginx-forwarded) Host header
-    # instead of a pinned AUTH_URL, so logins redirect to whatever domain the
-    # request came in on. Without this, a stale AUTH_URL in the env secret made
-    # login bounce to the old mintshop.nuremberg.pimsnel.com host.
-    # Merges with the environment set by the voorzetramenshop module.
-    systemd.services.voorzetramenshop.environment.AUTH_TRUST_HOST = "true";
-
     age.secrets."studio-mint-v3-env" = {
       file = ../../../secrets/studio-mint-v3-env.age;
     };
@@ -435,7 +380,6 @@ in
       # the second rendezvous service on the machine.
       networking-nivis-tunnel-relay
     ]) ++ [
-      inputs.studio-mint-v1.nixosModules.default
       inputs.studio-mint-v3.nixosModules.default
       inputs.chatcms.nixosModules.default
     ];

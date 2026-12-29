@@ -161,7 +161,6 @@ in
   "startaste-env.age".publicKeys = [ pim dapperehaan ];
   "startaste-mcp-tokens.age".publicKeys = [ pim dapperehaan ];
 
-  "voorzetramenshop-env.age".publicKeys = [ pim durer ];
   "studio-mint-v3-env.age".publicKeys = [ pim durer ];
 
   # Quiqr ChatCMS. The master key encrypts every project's deploy key and the

@@ -127,12 +127,6 @@
     # REMOVE
     aoe.url = "github:njbrake/agent-of-empires";
 
-    # The shop, renamed from mintglasinlood/voorzetramenshop. The module and the
-    # package inside the repo still carry the old name, so only the input name
-    # and the URL move; `services.voorzetramenshop` and the database do not.
-    studio-mint-v1.url = "git+ssh://git@github.com/mintglasinlood/v1.studio-mint.shop.git";
-    studio-mint-v1.inputs.nixpkgs.follows = "nixpkgs";
-
     studio-mint-v3.url = "git+ssh://git@github.com/mintglasinlood/v3.studio-mint.shop.git";
     studio-mint-v3.inputs.nixpkgs.follows = "nixpkgs";
 

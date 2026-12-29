@@ -3,7 +3,7 @@
 Backups are made by `modules/services/backup/restic-piethein.nix` to the Synology
 NAS **piethein** over SFTP. One restic repository per (host, dataset) lives under
 `/ResticBackups/<host>-<dataset>` (e.g. `cichorei-secondbrain`, `hurry-vaultwarden`,
-`durer-voorzetramenshop`).
+`durer-studio-mint-v3`).
 
 ## What you need
 
@@ -45,5 +45,5 @@ RCMD="ssh -i /path/to/restic-ssh-key \
 - Repos are encrypted at rest; without the repo password the data is unrecoverable.
 - `restic-relay` on the Pis can only forward to `192.168.2.100:22` — no shell, no
   other destinations.
-- Databases are stored as `pg_dump` output (`<host>-voorzetramenshop`, `<host>-umami`);
+- Databases are stored as `pg_dump` output (`<host>-studio-mint-v3`, `<host>-umami`);
   restore the `.sql` file, then `psql`/`pg_restore` it into the target DB.
