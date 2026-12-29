@@ -192,7 +192,8 @@ in
     services.nginx.virtualHosts."pimsnel.com" = {
       enableACME = true;
       forceSSL = true;
-      root = inputs.self.packages."${pkgs.stdenv.hostPlatform.system}".pimsnel-website;
+      serverAliases = [ "www.pimsnel.com" ];
+      globalRedirect = "pimsnel.nl/en";
     };
 
     # --- Studio MINT static sites ---

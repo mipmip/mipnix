@@ -16,9 +16,9 @@
 
 ## 4. Live verification
 
-- [ ] 4.1 Run `rme up_home`, open a repo with `prefix + G`, then pick the same repo with `prefix + R`; verify the client lands on the hip window and no `dirtyrepos` window is created
-- [ ] 4.2 Pick a dirty repo under `~/gh.*` that is not open with `prefix + R`; verify it opens in `<short>-><owner>` with the three-pane layout
-- [ ] 4.3 Pick `~/mipnix` with `prefix + R` while no pane is on it; verify a three-pane window in `dirtyrepos`
+- [x] 4.1 Run `rme up_home`, open a repo with `prefix + G`, then pick the same repo with `prefix + R`; verify the client lands on the hip window and no `dirtyrepos` window is created
+- [x] 4.2 Pick a dirty repo under `~/gh.*` that is not open with `prefix + R`; verify it opens in `<short>-><owner>` with the three-pane layout
+- [x] 4.3 Pick `~/mipnix` with `prefix + R` while no pane is on it; verify a three-pane window in `dirtyrepos`
 
 ## Workflow follow-up
 

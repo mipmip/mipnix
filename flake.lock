@@ -725,11 +725,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1795733436,
-        "narHash": "sha256-HMY9Nh8jGxu81+myg/bGKHcOJF4mcWRf2iuFyBnl7WY=",
+        "lastModified": 1798578815,
+        "narHash": "sha256-mL0/kVPXyqdPgyfEr5r9H20XKDdKwFD+xBomCjimhw8=",
         "owner": "mipmip",
         "repo": "hip",
-        "rev": "c1b7abafb2d0f915f82dcc567e88eecacdefa0fb",
+        "rev": "c74e1451a032f1bb2812fefcf844f1ab203434af",
         "type": "github"
       },
       "original": {
