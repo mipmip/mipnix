@@ -77,6 +77,14 @@ inputs,
         recursive = true;
       };
       ".config/hypr/binds.conf".source = bindsConf;
+      ".config/uwsm/env".text = ''
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
+        export HYPRSHOT_DIR="$HOME/Afbeeldingen/Schermafbeeldingen"
+      '';
+      ".config/uwsm/env-hyprland".text = ''
+        export HYPRCURSOR_THEME=rose-pine-hyprcursor
+        export HYPRCURSOR_SIZE=28
+      '';
     };
 
     programs.hm-ricing-mode.apps.hypr = {
@@ -92,14 +100,9 @@ inputs,
     # pkgs.walker); Elephant as the pkgs.elephant package with default config.
     # Custom Elephant providers/settings were dropped — see openspec change
     # walker-elephant-from-nixpkgs; re-add declaratively if missed.
-    #
-    # systemd.enable = false on purpose: the systemd user service is WantedBy
-    # graphical-session.target, which this Hyprland session does NOT populate
-    # (no uwsm/systemd integration), so the service would never auto-start.
-    # Walker is launched via `exec-once` in autostart.conf instead.
     services.walker = {
       enable = true;
-      systemd.enable = false;
+      systemd.enable = true;
     };
 
     # hyprpolkitagent: a polkit authentication agent for the Hyprland session.
@@ -111,9 +114,7 @@ inputs,
     # unit. Starting it via the unit makes the Qt6 agent crash (SIGABRT) under
     # the unit's restricted environment; launched directly from the Hyprland
     # session it runs fine. So expose a small PATH wrapper and exec-once it from
-    # autostart.conf (this session doesn't populate graphical-session.target
-    # anyway, so the unit wouldn't auto-start — same reason Walker uses
-    # exec-once). The wrapper keeps the nix-store path out of the static conf.
+    # autostart.conf. The wrapper keeps the nix-store path out of the static conf.
     home.packages = [
       pkgs.elephant
       (pkgs.writeShellScriptBin "hyprpolkitagent-start"

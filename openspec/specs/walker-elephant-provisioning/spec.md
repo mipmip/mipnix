@@ -1,5 +1,11 @@
 # Walker Elephant Provisioning
 
+## Purpose
+
+Provisioning of the Walker launcher and its Elephant backend from official nixpkgs and
+home-manager, and how they are started in the Hyprland session.
+
+## Requirements
 
 ### Requirement: provisioned-from-official-nixpkgs
 

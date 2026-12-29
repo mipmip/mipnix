@@ -16,6 +16,7 @@
       hyprland = {
         enable = true;
         package = pkgs.hyprland;
+        withUWSM = true;
 
         #plugins = [
         #  inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
@@ -139,12 +140,6 @@
       # logind sleep inhibitor, which is what lets the session lock BEFORE the
       # machine goes down rather than after it comes back. Replaces swayidle,
       # which was only ever wired here for idle timeouts.
-      #
-      # Deliberately NOT services.hypridle.enable: that module's user unit is
-      # WantedBy graphical-session.target, which this session never populates
-      # (no uwsm/systemd integration), so the unit would never start while
-      # looking managed. Started from autostart.conf instead, the same way and
-      # for the same reason as Walker and hyprpolkitagent.
       hypridle
 
       cliphist
