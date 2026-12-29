@@ -3,7 +3,7 @@
   ...
 }:
 {
-  flake.modules.homeManager.pim-ssh = { pkgs, config, lib, ... }: lib.mkIf pkgs.stdenv.isLinux {
+  flake.modules.homeManager.pim-ssh = { pkgs, config, lib, ... }: lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     home.packages = [
       inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.ssh-key-state
     ];
