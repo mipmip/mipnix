@@ -1465,16 +1465,16 @@
     },
     "nixpkgs_16": {
       "locked": {
-        "lastModified": 1792503283,
-        "narHash": "sha256-vhe2jyvRCgufWPqDuDq1S3t3ypE+ka46IFutV02xKso=",
+        "lastModified": 1797538450,
+        "narHash": "sha256-L+QR2/Mrnz3s/osFfYnHwhWvRuLm4gRwi0CdcWtnN8Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "cd4ea8d57de16f4810bc5f14207bac45fbf19f67",
+        "rev": "d33083e70a19ddc785e800fe616d5458c4651efb",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -2260,11 +2260,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792172974,
-        "narHash": "sha256-IQifCVfpaZLmg8VHso/ZnLYycAMIvsZBAwgWvfSBw40=",
+        "lastModified": 1798558164,
+        "narHash": "sha256-tGB1g4zj/0II6B96AV8/l6MKzyvyvcuOCox2HoYuVrg=",
         "ref": "refs/heads/main",
-        "rev": "a498843d5e41295ed63d9303cafb4a341b60c9d0",
-        "revCount": 98,
+        "rev": "23ad34fde53ab9994fef99ecf62f28c8dde8f7eb",
+        "revCount": 99,
         "type": "git",
         "url": "ssh://git@github.com/mintglasinlood/v1.studio-mint.shop.git"
       },
@@ -2297,11 +2297,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796861524,
-        "narHash": "sha256-tK1s+XboVNZrILQHsd0QGacla5nCHXGxz7gSshMw67A=",
+        "lastModified": 1798557669,
+        "narHash": "sha256-rXT8/3dIxCZNF+uTWiI2JXnmMW6U6XbNOPvtZ1rQUKU=",
         "ref": "refs/heads/main",
-        "rev": "b6f0ad09db0567f5baffc776fddc667787ff80a3",
-        "revCount": 171,
+        "rev": "3589fc3f3bea6e936a75f442499513725d0e16b0",
+        "revCount": 182,
         "type": "git",
         "url": "ssh://git@github.com/mintglasinlood/v3.studio-mint.shop.git"
       },

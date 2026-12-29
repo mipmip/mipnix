@@ -6,7 +6,7 @@
     nixpkgs-mama.url = "github:NixOS/nixpkgs/nixos-25.11";
     nixpkgs-mama-moving.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     #zonnehoed / janine
     nixpkgs-zonnehoed.url = "github:NixOS/nixpkgs/nixos-26.05";

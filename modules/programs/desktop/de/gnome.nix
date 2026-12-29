@@ -14,7 +14,7 @@
 
 
     environment.gnome.excludePackages = (with pkgs; [
-      gnome-photos
+      #gnome-photos
       gnome-tour
     ]) ++ (with pkgs; [
         cheese # webcam tool

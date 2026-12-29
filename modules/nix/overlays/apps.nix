@@ -73,8 +73,8 @@
               pnpmDeps = prev.fetchPnpmDeps {
                 inherit (finalAttrs) pname version src sourceRoot;
                 pnpm = prev.pnpm_10;
-                fetcherVersion = 2;
-                hash = "sha256-ELiNtXKf1Ud9TF/Y4ZtFV35CWrD1MsXI+3VqcWFZOZI=";
+                fetcherVersion = 5;
+                hash = "sha256-CpQbemueKzfCp90AOb51KuZ8nnOsMGryhKLbgyX7HC8=";
               };
               nativeBuildInputs = [ prev.nodejs prev.pnpm_10 prev.pnpmConfigHook ];
               buildPhase = "pnpm build";
