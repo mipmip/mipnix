@@ -20,8 +20,8 @@ import {
   density,
   transformLabel,
   mirrorLabel,
-  monitorKeyword,
-  repackKeyword,
+  monitorRule,
+  repackRule,
   byPosition,
   formatMode,
   formatRefresh,
@@ -319,29 +319,29 @@ group("formatters", () => {
 
 // --- Keyword construction ---------------------------------------------------
 
-group("monitorKeyword", () => {
+group("monitorRule", () => {
   const mode = { width: 1680, height: 1050, refresh: 60.05 }
   eq(
-    monitorKeyword(edp1, mode),
-    "eDP-1,1680x1050@60.05,2560x0,1.5",
+    monitorRule(edp1, mode),
+    'hl.monitor({ output = "eDP-1", mode = "1680x1050@60.05", position = "2560x0", scale = 1.5 })',
     "carries the monitor's CURRENT position and scale, never auto",
   )
 
   // Guard the spike's lesson: `auto` for position moved the monitor to 0x0 and
   // `auto` for scale picked 1.6 for 1280x720. Neither belongs in a resolution change.
-  ok(!monitorKeyword(edp1, mode).includes("auto"), "no auto in a resolution apply")
+  ok(!monitorRule(edp1, mode).includes("auto"), "no auto in a resolution apply")
 
   const moved: DisplayInfo = { ...edp1, x: 0, y: 300, scale: 2 }
-  eq(monitorKeyword(moved, mode), "eDP-1,1680x1050@60.05,0x300,2", "position and scale passed through")
+  eq(monitorRule(moved, mode), 'hl.monitor({ output = "eDP-1", mode = "1680x1050@60.05", position = "0x300", scale = 2 })', "position and scale passed through")
 })
 
-group("repackKeyword", () => {
+group("repackRule", () => {
   eq(
-    repackKeyword(edp1),
-    "eDP-1,1920x1080@60.05,auto,1.5",
+    repackRule(edp1),
+    'hl.monitor({ output = "eDP-1", mode = "1920x1080@60.05", position = "auto", scale = 1.5 })',
     "re-pack keeps the current mode and scale but hands position to Hyprland",
   )
-  ok(repackKeyword(edp1).includes("auto"), "re-pack is the one place auto is correct")
+  ok(repackRule(edp1).includes("auto"), "re-pack is the one place auto is correct")
 })
 
 group("byPosition", () => {

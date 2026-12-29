@@ -4,6 +4,12 @@ import Gdk from "gi://Gdk?version=4.0"
 import Pango from "gi://Pango"
 import { createState, For } from "ags"
 import { lookupIcon } from "./utils"
+import {
+  focusWindow,
+  focusWorkspace,
+  hyprDispatch,
+  moveWindowToWorkspace,
+} from "./hyprDispatch"
 
 // All-windows picker.
 //
@@ -79,10 +85,11 @@ export default function AllWindows() {
   const bringHere = (item: WinItem) => {
     const wsId = hyprland.get_focused_workspace()?.get_id()
     if (wsId === undefined) return
-    hyprland.dispatch("movetoworkspace", `${wsId},address:${item.address}`)
-    hyprland.dispatch("focuswindow", `address:${item.address}`)
+    const win = `address:${item.address}`
+    hyprDispatch(moveWindowToWorkspace(win, wsId), focusWindow(win))
+      .then(refresh)
+      .catch(refresh)
     popover?.popdown()
-    refresh()
   }
 
   // Left-click: go to the window, leaving it where it is.
@@ -93,10 +100,10 @@ export default function AllWindows() {
   // either way.
   const goTo = (item: WinItem) => {
     if (item.isSpecial) return bringHere(item)
-    hyprland.dispatch("workspace", String(item.workspaceId))
-    hyprland.dispatch("focuswindow", `address:${item.address}`)
+    hyprDispatch(focusWorkspace(item.workspaceId), focusWindow(`address:${item.address}`))
+      .then(refresh)
+      .catch(refresh)
     popover?.popdown()
-    refresh()
   }
 
   return (

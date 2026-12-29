@@ -85,27 +85,26 @@ def dispatch_action(selection, window_addr):
     if not selection or not window_addr:
         return
 
-    addr = f"address:{window_addr}"
+    win = f'window = "address:{window_addr}"'
+    focus = f"hl.dsp.focus({{ {win} }})"
 
-    def run_hyprctl(*args):
-        subprocess.run(["hyprctl", *args], capture_output=True, text=True)
+    def run_dispatchers(*dispatchers):
+        code = " ".join(f"hl.dispatch({d})" for d in dispatchers)
+        subprocess.run(["hyprctl", "eval", code], capture_output=True, text=True)
 
     if selection == "Close":
-        run_hyprctl("dispatch", "closewindow", addr)
+        run_dispatchers(f"hl.dsp.window.close({{ {win} }})")
     elif selection == "Fullscreen":
-        run_hyprctl("dispatch", "focuswindow", addr)
-        run_hyprctl("dispatch", "fullscreen", "1")
+        run_dispatchers(focus, f'hl.dsp.window.fullscreen({{ mode = "maximized", {win} }})')
     elif selection == "Float":
-        run_hyprctl("dispatch", "focuswindow", addr)
-        run_hyprctl("dispatch", "togglefloating", addr)
+        run_dispatchers(focus, f'hl.dsp.window.float({{ action = "toggle", {win} }})')
     elif selection == "Minimize":
-        run_hyprctl("dispatch", "movetoworkspacesilent", f"special:minimized,{addr}")
+        run_dispatchers(f'hl.dsp.window.move({{ workspace = "special:minimized", follow = false, {win} }})')
     elif selection == "Pin":
-        run_hyprctl("dispatch", "focuswindow", addr)
-        run_hyprctl("dispatch", "pin", addr)
+        run_dispatchers(focus, f"hl.dsp.window.pin({{ {win} }})")
     elif selection.startswith("Move to WS "):
         ws = selection.split()[-1]
-        run_hyprctl("dispatch", "movetoworkspace", f"{ws},{addr}")
+        run_dispatchers(f"hl.dsp.window.move({{ workspace = {ws}, {win} }})")
 
 
 def show_menu(screen_x, screen_y):

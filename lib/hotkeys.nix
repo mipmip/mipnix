@@ -77,11 +77,11 @@ let
       mouse = true;
       order = [ "super" "ctrl" "ctrl_l" "alt" "shift" ];
       mods = {
-        ctrl = "CTRL"; ctrl_l = "Control_L"; alt = "ALT";
-        shift = "SHIFT"; super = "$mainMod";
+        ctrl = "CTRL"; ctrl_l = "CTRL"; alt = "ALT";
+        shift = "SHIFT"; super = "mainMod";
       };
       # Hyprland matches keysyms case-insensitively. The spellings below are
-      # the ones the hand-written binds.conf used, so the generated file reads
+      # the ones the hand-written binds file used, so the generated file reads
       # the way the file it replaces did.
       key = k:
         let aliases = {
@@ -90,7 +90,11 @@ let
           "Up" = "up"; "Down" = "down";
         };
         in aliases.${k} or k;
-      join = mods: key: "${lib.concatStringsSep " " mods}, ${key}";
+      join = mods: key:
+        let combo = lib.concatStringsSep " + "; in
+        if lib.elem "mainMod" mods
+        then "mainMod .. \" + ${combo (lib.remove "mainMod" mods ++ [ key ])}\""
+        else "\"${combo (mods ++ [ key ])}\"";
     };
 
     gnome = {
@@ -348,24 +352,31 @@ let
 
   # --- Hyprland emitter ------------------------------------------------------
 
-  # A bind line is `<variant> = <mods>, <key>, <dispatcher and arguments>`.
-  # `$mainMod` is emitted rather than expanded to SUPER, so the generated file
-  # still reads like Hyprland configuration.
+  # A bind line is `hl.bind(<keys>, <dispatcher>[, <options>])`. `mainMod` is
+  # emitted rather than expanded to SUPER, so the generated file still reads
+  # like Hyprland configuration.
   #
   # `note` becomes a comment above the line. It is what keeps reasoning at the
   # point of use: the file read while debugging Hyprland is the generated one,
   # so an explanation that lived only in Nix would stop shipping.
+  hyprlandOptions = {
+    bind = "";
+    bindl = ", { locked = true }";
+    bindel = ", { locked = true, repeating = true }";
+    bindm = ", { mouse = true }";
+  };
+
   hyprlandLine = e:
     let
       comment =
         if e.note == null then ""
         else lib.concatMapStrings
-          (l: if l == "" then "#\n" else "# ${l}\n")
+          (l: if l == "" then "--\n" else "-- ${l}\n")
           (lib.splitString "\n" (lib.removeSuffix "\n" e.note));
     in
     (if e.note == null then "" else "\n")
     + comment
-    + "${e.variant} = ${renderChord "hyprland" e}, ${e.action}";
+    + "hl.bind(${renderChord "hyprland" e}, ${e.action}${hyprlandOptions.${e.variant}})";
 
   toHyprland = entries:
     lib.concatMapStringsSep "\n" hyprlandLine (forTarget "hyprland" entries);

@@ -5,45 +5,17 @@ inputs,
 {
   flake.modules.homeManager.pim-hyprland = { pkgs, lib, ... }:
     let
-      # binds.conf is generated from the hotkey registry (binds.nix beside this
+      # binds.lua is generated from the hotkey registry (binds.nix beside this
       # file), so a Hyprland key is declared once and reaches the compositor,
       # the myhotkeys sheet and the keyb sheet from that one declaration.
-      #
-      # Only the bindings are generated. $mainMod belongs to this file because
-      # nothing else defines it, and the commented-out examples below are kept
-      # verbatim: they are notes about bindings that are not in force, which the
-      # registry has nothing to say about.
-      bindsConf = pkgs.writeText "hypr-binds.conf" ''
-        ###################
-        ### KEYBINDINGS ###
-        ###################
+      bindsLua = pkgs.writeText "hypr-binds.lua" ''
+        -- GENERATED from modules/USERS/pim/programs/hyprland/binds.nix.
+        -- Edit the registry, not this file.
 
-        # See https://wiki.hypr.land/Configuring/Keywords/
-        #
-        # GENERATED from modules/USERS/pim/programs/hyprland/binds.nix.
-        # Edit the registry, not this file.
-
-        $mainMod = SUPER # Sets "Windows" key as main modifier
+        local vars = require("vars")
+        local mainMod = "SUPER"
 
         ${inputs.self.lib.hotkeys.toHyprland inputs.self.hotkeys}
-
-        # Example special workspace (scratchpad)
-        #bind = $mainMod, S, togglespecialworkspace, magic
-        #bind = $mainMod SHIFT, S, movetoworkspace, special:magic
-
-        #bindm = Control_L SHIFT, left, movewindow
-        #bindm = Control_L SHIFT, right, movewindow
-
-        ## Noctalia Shell IPC keybindings
-        #bind = $mainMod, A, exec, noctalia-shell ipc launcher
-        #bind = $mainMod SHIFT, E, exec, noctalia-shell ipc session-menu
-        #bind = $mainMod, V, exec, noctalia-shell ipc volume
-
-        ## Requires playerctl
-        #bindl = , XF86AudioNext, exec, playerctl next
-        #bindl = , XF86AudioPause, exec, playerctl play-pause
-        #bindl = , XF86AudioPlay, exec, playerctl play-pause
-        #bindl = , XF86AudioPrev, exec, playerctl previous
       '';
     in
     {
@@ -54,9 +26,7 @@ inputs,
     # config (e.g. leaving a monitor at its fallback `auto` position). Runs after
     # onFilesChange (files already linked); no-op when Hyprland isn't running.
     home.activation.reloadHyprland = lib.hm.dag.entryAfter [ "onFilesChange" ] ''
-      if ${pkgs.procps}/bin/pgrep -x Hyprland > /dev/null 2>&1; then
-        run ${pkgs.hyprland}/bin/hyprctl reload > /dev/null 2>&1 || true
-      fi
+      run ${pkgs.hyprland}/bin/hyprctl reload > /dev/null 2>&1 || true
     '';
 
     #wayland.windowManager.hyprland.systemd.enable = false;
@@ -76,7 +46,7 @@ inputs,
         source = ./scripts;
         recursive = true;
       };
-      ".config/hypr/binds.conf".source = bindsConf;
+      ".config/hypr/binds.lua".source = bindsLua;
       ".config/uwsm/env".text = ''
         export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
         export HYPRSHOT_DIR="$HOME/Afbeeldingen/Schermafbeeldingen"
@@ -114,9 +84,11 @@ inputs,
     # unit. Starting it via the unit makes the Qt6 agent crash (SIGABRT) under
     # the unit's restricted environment; launched directly from the Hyprland
     # session it runs fine. So expose a small PATH wrapper and exec-once it from
-    # autostart.conf. The wrapper keeps the nix-store path out of the static conf.
+    # autostart.lua. The wrapper keeps the nix-store path out of the static conf.
     home.packages = [
       pkgs.elephant
+      (pkgs.writeShellScriptBin "hypr-exec"
+        ''exec hyprctl dispatch "hl.dsp.exec_cmd([==[$*]==])"'')
       (pkgs.writeShellScriptBin "hyprpolkitagent-start"
         "exec ${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent")
     ];

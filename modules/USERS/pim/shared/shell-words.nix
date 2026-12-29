@@ -71,8 +71,8 @@
       action = "ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password"; }
 
     { kind = "word"; app = "Shell"; target = "fish"; scopes = [ "terminal" ];
-      word = "dp"; desc = "Run a command through hyprctl dispatch exec";
-      action = "hyprctl dispatch exec"; }
+      word = "dp"; desc = "Run a command as a child of Hyprland";
+      action = "hypr-exec"; }
 
     { kind = "word"; app = "Shell"; target = "fish"; scopes = [ "terminal" ];
       word = "ns"; desc = "Search nixpkgs with nix-search-tv";

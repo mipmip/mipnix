@@ -3,9 +3,10 @@ import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import { createState, For } from "ags"
 import { lookupIcon } from "./utils"
-import { execAsync, exec } from "ags/process"
+import { exec } from "ags/process"
 import { monitorAccent } from "./monitors"
 import { openScreenPicker } from "./ScreenPicker"
+import { focusWorkspace, hyprDispatch } from "./hyprDispatch"
 
 type ClientInfo = {
   class: string
@@ -119,7 +120,7 @@ export default function Workspaces() {
                 if (fid === item.id) cls += " focused"
                 return cls
               })}
-              onClicked={() => execAsync(`hyprctl dispatch workspace ${item.id}`)}
+              onClicked={() => hyprDispatch(focusWorkspace(item.id))}
               $={(self: Gtk.Widget) => {
                 secondary.connect("pressed", () => openScreenPicker(hyprland, self, item.id))
                 self.add_controller(secondary)

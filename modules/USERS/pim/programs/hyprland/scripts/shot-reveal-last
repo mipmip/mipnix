@@ -9,7 +9,7 @@
 #
 # Why DBus rather than `nautilus --select`:
 #   - org.freedesktop.FileManager1 is the "Show in Files" contract, so nothing
-#     here names a file manager. $fileManager in 00-vars.conf can change
+#     here names a file manager. fileManager in vars.lua can change
 #     without touching this script.
 #   - The service is DBus-activated, so the file manager need not be running.
 #   - It reuses an open window instead of spawning a second one.

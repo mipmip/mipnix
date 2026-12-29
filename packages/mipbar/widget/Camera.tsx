@@ -13,6 +13,7 @@ import {
   parsePwDump,
   tooltipText,
 } from "./cameraUsers"
+import { focusWindow, hyprDispatch } from "./hyprDispatch"
 
 async function pipewireState(): Promise<CameraState> {
   try {
@@ -34,7 +35,7 @@ async function directUsers(): Promise<CameraUser[]> {
 }
 
 function focus(user: CameraUser) {
-  if (user.pid !== null) execAsync(`hyprctl dispatch focuswindow pid:${user.pid}`)
+  if (user.pid !== null) hyprDispatch(focusWindow(`pid:${user.pid}`))
 }
 
 function showMenu(button: Gtk.Widget, users: CameraUser[]) {

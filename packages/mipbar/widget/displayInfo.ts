@@ -316,32 +316,33 @@ export function stateLine(m: DisplayInfo): string {
   return parts.join(" · ")
 }
 
-// The `hyprctl keyword monitor` argument applying `mode` to `m`.
+// The `hyprctl eval` code applying `mode` to `m`.
 //
 // Position and scale are passed through from the monitor's CURRENT state rather
 // than given as `auto`. The spike showed why: `auto` position relocated a
 // monitor from 2560x0 to 0x0, and `auto` scale chose 1.6 for 1280x720 (an
 // 800x450 logical desktop). Both are startling as a side effect of "change the
 // resolution". Re-packing positions is available, but only as a deliberate act.
-export function monitorKeyword(m: DisplayInfo, mode: DisplayMode): string {
-  return [
-    m.name,
-    `${mode.width}x${mode.height}@${mode.refresh.toFixed(2)}`,
-    `${m.x}x${m.y}`,
-    String(m.scale),
-  ].join(",")
+export function monitorRule(m: DisplayInfo, mode: DisplayMode): string {
+  return luaMonitor(m, mode.width, mode.height, mode.refresh, `${m.x}x${m.y}`)
+}
+
+function luaMonitor(
+  m: DisplayInfo,
+  width: number,
+  height: number,
+  refresh: number,
+  position: string,
+): string {
+  const mode = `${width}x${height}@${refresh.toFixed(2)}`
+  return `hl.monitor({ output = "${m.name}", mode = "${mode}", position = "${position}", scale = ${m.scale} })`
 }
 
 // Same, but with `auto` position — the Re-pack layout action. Applying these in
 // ascending-x order makes Hyprland lay the monitors out left to right with no
 // gaps, closing the dead region a shrunk monitor leaves behind.
-export function repackKeyword(m: DisplayInfo): string {
-  return [
-    m.name,
-    `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}`,
-    "auto",
-    String(m.scale),
-  ].join(",")
+export function repackRule(m: DisplayInfo): string {
+  return luaMonitor(m, m.width, m.height, m.refreshRate, "auto")
 }
 
 export function byPosition(a: DisplayInfo, b: DisplayInfo): number {

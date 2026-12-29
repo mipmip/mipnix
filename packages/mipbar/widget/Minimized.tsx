@@ -1,8 +1,8 @@
 import Hyprland from "gi://AstalHyprland"
 import { Gtk } from "ags/gtk4"
 import { createState, For } from "ags"
-import { execAsync } from "ags/process"
 import { lookupIcon } from "./utils"
+import { focusWindow, hyprDispatch, moveWindowToWorkspace } from "./hyprDispatch"
 
 // Minimized-windows indicator.
 //
@@ -58,10 +58,10 @@ export default function Minimized() {
     const wsId = hyprland.get_focused_workspace()?.id
     if (wsId === undefined) return
     // Move to the current workspace, then focus it.
-    execAsync(["bash", "-c",
-      `hyprctl dispatch movetoworkspace "${wsId},address:${address}" && ` +
-      `hyprctl dispatch focuswindow "address:${address}"`,
-    ]).then(refresh).catch(refresh)
+    const win = `address:${address}`
+    hyprDispatch(moveWindowToWorkspace(win, wsId), focusWindow(win))
+      .then(refresh)
+      .catch(refresh)
   }
 
   const restoreAll = () => {

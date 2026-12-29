@@ -10,8 +10,8 @@ import {
   parseModes,
   nativeMode,
   snapScale,
-  monitorKeyword,
-  repackKeyword,
+  monitorRule,
+  repackRule,
   byPosition,
   formatMode,
   formatRefresh,
@@ -22,10 +22,11 @@ import {
   type DisplayInfo,
   type DisplayMode,
 } from "./displayInfo"
+import { hyprEval } from "./hyprDispatch"
 
 // Displays menu — what monitors are attached, and what resolution each runs at.
 //
-// Runtime only. Nothing here writes Hyprland configuration: `monitors.conf` is a
+// Runtime only. Nothing here writes Hyprland configuration: `monitors.lua` is a
 // read-only Nix store symlink and stays the single source of truth for what a
 // monitor does at login. A resolution change is a temporary act (a presentation,
 // a recording), and "Reset to configured" is the return trip. This matches the
@@ -196,17 +197,17 @@ export default function Displays() {
   // what was asked for.
   const refresh = () => setMonitors(readMonitors())
 
-  const run = (args: string[]) =>
-    execAsync(args)
+  const run = (action: Promise<string>) =>
+    action
       .then(() => refresh())
       .catch(() => refresh())
 
   const applyMode = (m: DisplayInfo, mode: DisplayMode) =>
-    run(["hyprctl", "keyword", "monitor", monitorKeyword(m, mode)])
+    run(hyprEval(monitorRule(m, mode)))
 
-  // Back to monitors.conf. No shadow state, no undo stack — the declarative
+  // Back to monitors.lua. No shadow state, no undo stack — the declarative
   // config is already the truth and `hyprctl reload` re-reads it.
-  const resetToConfigured = () => run(["hyprctl", "reload"])
+  const resetToConfigured = () => run(execAsync(["hyprctl", "reload"]))
 
   // Close the positional gap a shrunk monitor leaves behind. Applied in
   // ascending-x order so Hyprland's `auto` lays them out in the order they
@@ -216,7 +217,7 @@ export default function Displays() {
     const chain = ordered.reduce(
       (prev, m) =>
         prev.then(() =>
-          execAsync(["hyprctl", "keyword", "monitor", repackKeyword(m)]).then(() => {}),
+          hyprEval(repackRule(m)).then(() => {}),
         ),
       Promise.resolve(),
     )

@@ -1,6 +1,7 @@
 import Hyprland from "gi://AstalHyprland"
 import { createState } from "ags"
 import { execAsync } from "ags/process"
+import { focusWindow, hyprDispatch } from "./hyprDispatch"
 
 async function queryScreenshareProcess(): Promise<{ name: string; pid: string } | null> {
   try {
@@ -90,7 +91,7 @@ export default function Screenshare() {
         onClicked={() => {
           const pid = processPid.get()
           if (pid) {
-            execAsync(`hyprctl dispatch focuswindow pid:${pid}`)
+            hyprDispatch(focusWindow(`pid:${pid}`))
           }
         }}
       >

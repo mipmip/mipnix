@@ -3,7 +3,7 @@
 #
 # Usage: shot-notify PATH        (invoked by hyprshot, not by hand)
 #
-# Wired in binds.conf as:
+# Wired in binds.lua as:
 #   hyprshot -m region --silent -- ~/.config/hypr/scripts/shot-notify
 #
 # --silent suppresses hyprshot's own notification, which is unclickable by

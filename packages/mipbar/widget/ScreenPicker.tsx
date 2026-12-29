@@ -4,6 +4,7 @@ import Gdk from "gi://Gdk?version=4.0"
 import Pango from "gi://Pango"
 import GLib from "gi://GLib"
 import { exec } from "ags/process"
+import { hyprDispatch, moveWorkspaceToMonitor } from "./hyprDispatch"
 import {
   monitorAccent,
   deviceType,
@@ -240,7 +241,7 @@ function monitorRow(
 
   row.connect("clicked", () => {
     // Live rebind only — no persistent Hyprland config written.
-    hyprland.dispatch("moveworkspacetomonitor", `${workspaceId} ${name}`)
+    hyprDispatch(moveWorkspaceToMonitor(workspaceId, name))
     popover.popdown()
   })
 

@@ -2,15 +2,15 @@
 # workspace-monitor-rehome: keep external workspaces on the external monitor.
 #
 # Bug this fixes: workspaces 1-7 are statically pinned to a connector name
-# (DP-3) in nwg-displays' workspaces.conf. The external monitor is a different
+# (DP-3) in nwg-displays' workspaces.lua. The external monitor is a different
 # physical display on a different HDMI port at home vs. work, so it enumerates
 # as DP-2 or DP-3 and the static pin breaks — stranding workspaces 1-7 on the
 # laptop. The only stable predicate is "the monitor that is NOT the laptop
 # panel eDP-1".
 #
 # This script owns the workspace->monitor BINDING at runtime; nwg-displays
-# still owns monitor GEOMETRY (monitors.conf) and may keep writing port names
-# into workspaces.conf — that's fine, this re-applies the correct binding on
+# still owns monitor GEOMETRY (monitors.lua) and may keep writing port names
+# into workspaces.lua — that's fine, this re-applies the correct binding on
 # every monitor add/remove and once at startup.
 #
 # Mapping:
@@ -42,6 +42,10 @@ monitor_connected() {
   hyprctl monitors -j 2>/dev/null | jq -e --arg n "$1" 'any(.name == $n)' >/dev/null 2>&1
 }
 
+move_workspace() {
+  hyprctl dispatch "hl.dsp.workspace.move({ workspace = $1, monitor = \"$2\" })" >/dev/null 2>&1
+}
+
 reconcile() {
   local ext laptop_present
   ext="$(external_monitor)"
@@ -55,18 +59,18 @@ reconcile() {
   if [ -n "$ext" ]; then
     # External present: 1-7 -> external, 8/9/10 -> laptop (if laptop present).
     for ws in $EXTERNAL_WS; do
-      hyprctl dispatch moveworkspacetomonitor "$ws $ext" >/dev/null 2>&1
+      move_workspace "$ws" "$ext"
     done
     if [ "$laptop_present" = "1" ]; then
       for ws in $LAPTOP_WS; do
-        hyprctl dispatch moveworkspacetomonitor "$ws $LAPTOP" >/dev/null 2>&1
+        move_workspace "$ws" "$LAPTOP"
       done
     fi
   else
     # No external: everything falls back to the laptop panel.
     if [ "$laptop_present" = "1" ]; then
       for ws in $EXTERNAL_WS $LAPTOP_WS; do
-        hyprctl dispatch moveworkspacetomonitor "$ws $LAPTOP" >/dev/null 2>&1
+        move_workspace "$ws" "$LAPTOP"
       done
     fi
   fi
