@@ -82,10 +82,6 @@ in
     rodin
   ];
 
-  "hurry-smtp.age".publicKeys = [
-    pim
-    hurry
-  ];
   "hurry-cloudflared.pem.age".publicKeys = [
     pim
     hurry
