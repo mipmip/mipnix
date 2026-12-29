@@ -32,19 +32,19 @@
       inputs.nixpkgs.follows = "unstable";
     };
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Track the nixvim release branch matching nixpkgs (26.05); `main` follows
     # nixpkgs-unstable and warns about a version mismatch.
-    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
 
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
     pre-commit-hooks.inputs.nixpkgs.follows = "nixpkgs";
 
     hm-ricing-mode.url = "github:mipmip/hm-ricing-mode";
-    hm-ricing-mode.inputs.nixpkgs.follows = "nixpkgs-2505";
+    hm-ricing-mode.inputs.nixpkgs.follows = "nixpkgs";
 
     agenix.url = "github:ryantm/agenix";
 
