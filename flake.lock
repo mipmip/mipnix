@@ -2223,11 +2223,11 @@
         "pyproject-nix": "pyproject-nix_2"
       },
       "locked": {
-        "lastModified": 1789078767,
-        "narHash": "sha256-OVo0KVsnshooVZd+ggrezT3rJ9Ca3ntszMLMPbvZEHM=",
+        "lastModified": 1798579426,
+        "narHash": "sha256-erUKEIbuXYO0EhKgmfCiPrYpNLz56EJ+isBntDHUsg8=",
         "owner": "mipmip",
         "repo": "startaste",
-        "rev": "6097359c6533ffc787199cd5a63f38054d1a7a8a",
+        "rev": "2f271ae8eb16251a616a26820f2de5b8c613a14c",
         "type": "github"
       },
       "original": {
@@ -2297,11 +2297,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798557669,
-        "narHash": "sha256-rXT8/3dIxCZNF+uTWiI2JXnmMW6U6XbNOPvtZ1rQUKU=",
+        "lastModified": 1798579819,
+        "narHash": "sha256-WUzf+momDGPKK000dcSvDHtUui8893rIXwFbvParPkc=",
         "ref": "refs/heads/main",
-        "rev": "3589fc3f3bea6e936a75f442499513725d0e16b0",
-        "revCount": 182,
+        "rev": "e362e23faec7f067ffc6d73b33afa7170a2e0185",
+        "revCount": 183,
         "type": "git",
         "url": "ssh://git@github.com/mintglasinlood/v3.studio-mint.shop.git"
       },
