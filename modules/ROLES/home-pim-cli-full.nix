@@ -35,6 +35,7 @@ inputs,
       #pim-vim
       pim-neovim
       pim-jjay
+      dev-vcs-tangled
       vibecoding-opencode
       vibecoding-claude-code-config
       vibecoding-codex
