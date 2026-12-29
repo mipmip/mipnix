@@ -33,6 +33,22 @@ inputs,
             include_archived = false;
             include_forks = true;
           }
+          {
+            name = "tangled-mipmip";
+            type = "tangled";
+            short = "tg";
+            username = "mipmip.tngl.sh";
+            auth = {
+              cli = "tangled";
+              env = "HIP_TANGLED_TOKEN";
+            };
+          }
+          {
+            name = "tangled-mipselaer";
+            type = "tangled";
+            short = "tgm";
+            username = "mipselaer.bsky.social";
+          }
         ];
 
         default_mode = "management";

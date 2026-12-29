@@ -8,6 +8,8 @@ scandirs:
     - $HOME/c*
     - $HOME/tc*
     - $HOME/gh.*
+    - $HOME/tg.*
+    - $HOME/tgm.*
     - $HOME/mipnix
     - $HOME/secondbrain
 
