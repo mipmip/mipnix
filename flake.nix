@@ -252,12 +252,39 @@
 
           ssh-key-state = pkgs-unstable.writeShellScriptBin "ssh-key-state"
             (builtins.readFile ./packages/ssh-key-state/ssh-key-state.sh);
+
+          hip-tmux-switch = pkgs.writeShellScriptBin "hip-tmux-switch" (''
+            export TMUX_CMD=${pkgs.tmux}/bin/tmux
+          '' + builtins.readFile ./packages/tmux-switch/hip-tmux-switch.sh);
+
+          drs-switch = pkgs.writeShellScriptBin "drs-switch" (''
+            export TMUX_CMD=${pkgs.tmux}/bin/tmux
+            export HIP_TMUX_SWITCH=${hip-tmux-switch}/bin/hip-tmux-switch
+          '' + builtins.readFile ./packages/tmux-switch/drs-switch.sh);
         in
         {
           packages.mipvim = nixvim'.makeNixvimWithModule nixvimModule;
           checks.mipvim = nixvimLib.check.mkTestDerivationFromNixvimModule nixvimModule;
 
           packages.ssh-key-state = ssh-key-state;
+          packages.hip-tmux-switch = hip-tmux-switch;
+          packages.drs-switch = drs-switch;
+
+          checks.tmux-switch = pkgs.runCommand "tmux-switch-tests"
+            {
+              nativeBuildInputs = [
+                pkgs.bash
+                pkgs.coreutils
+                pkgs.gnugrep
+              ];
+              src = ./packages/tmux-switch;
+            }
+            ''
+              cp -r $src ./tmux-switch
+              cd ./tmux-switch
+              bash ./test.sh
+              touch $out
+            '';
 
           checks.tmux-status = pkgs.runCommand "tmux-status-tests"
             {
