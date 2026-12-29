@@ -64,6 +64,8 @@
         "192.168.100.12" = "nuremberg.pimsnel.com:4242";
       };
 
+      boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+
       services.nebula.networks.mesh = {
         enable = true;
 

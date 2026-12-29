@@ -1,14 +1,15 @@
 { inputs, ... } : {
-  flake.modules.homeManager.vibecoding-codex = { config, pkgs, ... }: {
+  flake.modules.homeManager.vibecoding-codex = { config, pkgs, lib, ... }:
+    let
+      agentRules = import ./_agent-rules.nix { inherit lib; };
+    in
+    {
+      home.packages = [
+        pkgs.codex
+      ];
 
-    home.packages = [
-      pkgs.codex
-    ];
-
-    home.file."${config.home.homeDirectory}/.codex/config.yaml".text = ''
-          model: o4-mini
-          provider: openai
-    '';
-
-  };
+      home.file.".codex/AGENTS.md".text = lib.concatStringsSep "\n" (
+        [ (import ./_agent-context.nix) ] ++ lib.attrValues agentRules
+      );
+    };
 }

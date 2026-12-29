@@ -386,6 +386,11 @@ in
       };
     };
 
+    systemd.services.restic-backups-durer-umami = {
+      after = [ "docker-umami-db.service" ];
+      requires = [ "docker-umami-db.service" ];
+    };
+
     # Create the private docker network before either container starts.
     systemd.services.init-umami-net = {
       description = "create umami-net docker network";
