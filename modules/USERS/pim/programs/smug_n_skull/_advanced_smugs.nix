@@ -19,13 +19,6 @@
             commands = [ (makeBanner "mipnix")  ];
           }
         ];
-
-      }
-      {
-        name = "secrets";
-        root = "~/mipnix/secrets";
-        layout = "main-vertical";
-        commands = [ (makeBanner "nixos secrets") ];
       }
     ];
   };

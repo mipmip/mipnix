@@ -1,8 +1,8 @@
 ''
 # Git - Commits
 - Never add self-promoting trailers to commit messages. Do NOT include
-  `Co-authored-by: Claude`, `Co-Authored-By: Claude`, `Generated with Claude
-  Code`, or any similar attribution to Claude/Anthropic. Commits are authored by
+  `Co-authored-by:`, `Generated with`, or any similar attribution to any
+  AI tool (Claude, Mistral Vibe, or any future agent). Commits are authored by
   me alone.
 
 # Markdown - Styleguide
