@@ -233,6 +233,11 @@ inputs,
         ######### THEME  ##########
         set-window-option -g window-active-style bg=${config.mip.theme.colors.bg.active}
         set-window-option -g window-style bg='${config.mip.theme.colors.bg.inactive}'
+        set -g popup-style 'bg=${config.mip.theme.colors.bg.active},fg=default'
+        set -g popup-border-style 'bg=${config.mip.theme.colors.bg.active},fg=#8a8a8a'
+        set -g menu-style 'bg=${config.mip.theme.colors.bg.active},fg=default'
+        set -g menu-border-style 'bg=${config.mip.theme.colors.bg.active},fg=#8a8a8a'
+        set -g menu-selected-style 'bg=#ffff00,fg=#000000'
       '';
     };
   };

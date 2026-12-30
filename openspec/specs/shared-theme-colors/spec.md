@@ -24,6 +24,22 @@ The tmux module SHALL read `window-active-style` and `window-style` background c
 - **WHEN** tmux configuration is generated
 - **THEN** `window-active-style` SHALL use `config.mip.theme.colors.bg.active` and `window-style` SHALL use `config.mip.theme.colors.bg.inactive`
 
+### Requirement: Tmux popups and menus use fixed colors
+Tmux popups and menus SHALL use `config.mip.theme.colors.bg.active` as background and the
+terminal's default foreground as text color. Their styles SHALL NOT use tmux's own theme colors
+(such as `themedarkgrey`), because those follow the light or dark preference of the desktop while
+the terminal stays dark. Borders SHALL be `#8a8a8a`, and the selected menu row SHALL be black on
+yellow.
+
+#### Scenario: Popup with a light desktop preference
+- **WHEN** the desktop color scheme is `prefer-light` and the user opens a popup such as `prefix + R`
+- **THEN** the popup SHALL have the same dark background as the active pane
+
+#### Scenario: Bindings menu
+- **WHEN** the user opens the menu with `prefix + ?`
+- **THEN** the menu SHALL have the same dark background as the active pane
+- **AND** the selected row SHALL be black text on yellow
+
 ### Requirement: Neovim inactive window dimming
 The nixvim configuration SHALL set the `NormalNC` highlight group background to the shared inactive color, passed via `extraSpecialArgs`.
 
