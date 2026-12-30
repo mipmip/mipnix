@@ -255,6 +255,12 @@
             export TMUX_CMD=${pkgs.tmux}/bin/tmux
             export HIP_TMUX_SWITCH=${hip-tmux-switch}/bin/hip-tmux-switch
           '' + builtins.readFile ./packages/tmux-switch/drs-switch.sh);
+
+          drs-open = pkgs.writeShellScriptBin "drs-open" (''
+            export TMUX_CMD=${pkgs.tmux}/bin/tmux
+            export DRS_SWITCH=${drs-switch}/bin/drs-switch
+            export PATH=${pkgs.lib.makeBinPath [ pkgs.coreutils pkgs.jq pkgs.procps pkgs.libnotify ]}:$PATH
+          '' + builtins.readFile ./packages/tmux-switch/drs-open.sh);
         in
         {
           packages.mipvim = nixvim'.makeNixvimWithModule nixvimModule;
@@ -263,6 +269,7 @@
           packages.ssh-key-state = ssh-key-state;
           packages.hip-tmux-switch = hip-tmux-switch;
           packages.drs-switch = drs-switch;
+          packages.drs-open = drs-open;
 
           checks.tmux-switch = pkgs.runCommand "tmux-switch-tests"
             {
@@ -270,6 +277,8 @@
                 pkgs.bash
                 pkgs.coreutils
                 pkgs.gnugrep
+                pkgs.gnused
+                pkgs.jq
               ];
               src = ./packages/tmux-switch;
             }

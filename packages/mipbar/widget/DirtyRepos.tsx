@@ -26,6 +26,13 @@ export default function DirtyRepos() {
 
   interval(HOUR, scan)
 
+  let popover: Gtk.Popover | null = null
+
+  const open = (repo: DirtyRepo) => {
+    execAsync(["drs-open", repo.path]).catch(printerr)
+    popover?.popdown()
+  }
+
   const repos = state((s) => s.repos)
 
   return (
@@ -40,6 +47,7 @@ export default function DirtyRepos() {
       </box>
       <popover
         $={(self: Gtk.Popover) => {
+          popover = self
           self.connect("notify::visible", () => {
             if (self.get_visible()) scan()
           })
@@ -48,20 +56,22 @@ export default function DirtyRepos() {
         <box orientation={Gtk.Orientation.VERTICAL} class="DirtyReposPopover">
           <For each={repos}>
             {(repo: DirtyRepo) => (
-              <box orientation={Gtk.Orientation.VERTICAL} class="DirtyReposRow">
-                <label
-                  class="DirtyReposName"
-                  label={displayName(repo.path)}
-                  halign={Gtk.Align.START}
-                />
-                <label
-                  class="DirtyReposPath"
-                  label={shortPath(repo.path, home)}
-                  halign={Gtk.Align.START}
-                  maxWidthChars={48}
-                  ellipsize={Pango.EllipsizeMode.MIDDLE}
-                />
-              </box>
+              <button class="DirtyReposRow" onClicked={() => open(repo)}>
+                <box orientation={Gtk.Orientation.VERTICAL}>
+                  <label
+                    class="DirtyReposName"
+                    label={displayName(repo.path)}
+                    halign={Gtk.Align.START}
+                  />
+                  <label
+                    class="DirtyReposPath"
+                    label={shortPath(repo.path, home)}
+                    halign={Gtk.Align.START}
+                    maxWidthChars={48}
+                    ellipsize={Pango.EllipsizeMode.MIDDLE}
+                  />
+                </box>
+              </button>
             )}
           </For>
         </box>

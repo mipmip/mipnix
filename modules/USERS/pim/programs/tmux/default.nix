@@ -69,6 +69,7 @@ inputs,
       '';
 
       drs-switch = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.drs-switch;
+      drs-open = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.drs-open;
 
       # Launcher for the `prefix + F` float toggle and the `+` / `-` width keys.
       # Kept as a file rather than an inline string: it is long enough that the
@@ -133,6 +134,7 @@ inputs,
       beans-tui-popup
       nebula-ssh
       drs-switch
+      drs-open
       tmux-float
       nebula-monitor
       tmux-ssh-key

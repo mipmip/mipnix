@@ -19,4 +19,8 @@ if [ -n "$left" ]; then
   "$tmux" select-pane -t "$left"
 fi
 
-"$tmux" switch-client -t "=$sess:$win"
+if [ -n "${TMUX_SWITCH_PRINT:-}" ]; then
+  printf '%s\n' "=$sess:$win"
+else
+  "$tmux" switch-client ${TMUX_SWITCH_CLIENT:+-c "$TMUX_SWITCH_CLIENT"} -t "=$sess:$win"
+fi

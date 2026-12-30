@@ -16,7 +16,11 @@ panes() {
 while read -r id path; do
   [ "$path" = "/" ] || path="${path%/}"
   if [ -n "$path" ] && [ "$path" = "$dir" ]; then
-    exec "$tmux" switch-client -t "$id"
+    if [ -n "${TMUX_SWITCH_PRINT:-}" ]; then
+      printf '%s\n' "$id"
+      exit 0
+    fi
+    exec "$tmux" switch-client ${TMUX_SWITCH_CLIENT:+-c "$TMUX_SWITCH_CLIENT"} -t "$id"
   fi
 done < <(panes)
 

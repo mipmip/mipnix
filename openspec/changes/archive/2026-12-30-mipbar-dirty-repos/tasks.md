@@ -17,5 +17,5 @@
 ## 4. Rollout
 
 - [x] 4.1 Commit, `home-manager switch`, restart mipbar
-- [ ] 4.2 User: icon shows the count, tooltip shows the overview
-- [ ] 4.3 User: commit in a dirty repo, open the popover, the repo is gone from the list and the count drops
+- [x] 4.2 User: icon shows the count, tooltip shows the overview
+- [x] 4.3 User: commit in a dirty repo, open the popover, the repo is gone from the list and the count drops
