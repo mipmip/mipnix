@@ -34,7 +34,7 @@ SHALL answer `org.freedesktop.appearance color-scheme` from the GNOME `color-sch
 
 ### Requirement: Units see the session environment
 User units started by the session SHALL see `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP` and the
-session variables currently set in `envs.conf` (cursor theme and size, `SSH_AUTH_SOCK`,
+session variables currently set in `envs.lua` (cursor theme and size, `SSH_AUTH_SOCK`,
 `HYPRSHOT_DIR`).
 
 #### Scenario: Environment in systemd

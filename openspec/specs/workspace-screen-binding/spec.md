@@ -107,11 +107,11 @@ connection details.
 
 ### Requirement: live-rebind-action
 Selecting a monitor row in the picker SHALL rebind the workspace to that monitor
-at runtime via the Hyprland service.
+at runtime via a Hyprland dispatcher.
 
 #### Scenario: rebind dispatch on selection
 - **WHEN** the user selects a monitor row for workspace N
-- **THEN** the bar SHALL issue `dispatch moveworkspacetomonitor N <NAME>` via the AGS hyprland service
+- **THEN** the bar SHALL dispatch `hl.dsp.workspace.move({ workspace = N, monitor = "<NAME>" })` through `hyprctl eval`
 
 #### Scenario: popover closes after selection
 - **WHEN** a monitor row is selected

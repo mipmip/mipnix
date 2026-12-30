@@ -42,38 +42,38 @@ The daemon SHALL spawn rofi in dmenu mode at the cursor position displaying the 
 - **THEN** the menu SHALL close and no action SHALL be dispatched to the window (it is a mouse-clickable equivalent of Escape / clicking outside)
 
 ### Requirement: Action dispatch to correct window
-The daemon SHALL capture the active window address before spawning rofi and dispatch the selected action to that specific window by address via hyprctl.
+The daemon SHALL capture the active window address before spawning rofi and dispatch the selected action to that specific window by address, as Lua dispatchers sent through `hyprctl eval`.
 
 #### Scenario: Close action
 - **WHEN** the user selects "Close" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch closewindow address:<addr>` targeting the captured window
+- **THEN** the daemon SHALL dispatch `hl.dsp.window.close` targeting the captured window
 
 #### Scenario: Fullscreen action
 - **WHEN** the user selects "Fullscreen" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch fullscreen 1` on the captured window
+- **THEN** the daemon SHALL focus the captured window and dispatch `hl.dsp.window.fullscreen` with mode `maximized` on the captured window
 
 #### Scenario: Float action
 - **WHEN** the user selects "Float" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch togglefloating` on the captured window
+- **THEN** the daemon SHALL focus the captured window and dispatch `hl.dsp.window.float` with action `toggle` on the captured window
 
 #### Scenario: Minimize action
 - **WHEN** the user selects "Minimize" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch movetoworkspacesilent special:minimized` on the captured window
+- **THEN** the daemon SHALL dispatch `hl.dsp.window.move` to `special:minimized` with `follow = false` on the captured window
 
 #### Scenario: Pin action
 - **WHEN** the user selects "Pin" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch pin` on the captured window
+- **THEN** the daemon SHALL focus the captured window and dispatch `hl.dsp.window.pin` on the captured window
 
 #### Scenario: Move to workspace action
 - **WHEN** the user selects "Move to Workspace N" from the menu
-- **THEN** the daemon SHALL execute `hyprctl dispatch movetoworkspace N,address:<addr>` for the captured window
+- **THEN** the daemon SHALL dispatch `hl.dsp.window.move` to workspace N for the captured window
 
 ### Requirement: Nix packaging and autostart
 The daemon SHALL be packaged as a nix derivation with python3, python-evdev, and rofi as dependencies, and SHALL be autostarted with Hyprland.
 
 #### Scenario: Daemon starts with Hyprland
 - **WHEN** Hyprland starts
-- **THEN** the daemon SHALL be launched via exec-once in autostart.conf
+- **THEN** the daemon SHALL be launched from the `hyprland.start` handler in `autostart.lua`
 
 #### Scenario: Daemon logs permission errors
 - **WHEN** the daemon cannot open any evdev device due to insufficient permissions

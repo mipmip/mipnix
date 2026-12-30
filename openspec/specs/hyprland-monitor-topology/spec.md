@@ -78,14 +78,14 @@ requiring a relogin.
 ### Requirement: static-config-owns-no-dynamic-binding
 
 The runtime workspace→monitor binding SHALL remain correct regardless of what
-`monitors.conf` and `workspaces.conf` contain. Static configuration owns monitor
+`monitors.lua` and `workspaces.lua` contain. Static configuration owns monitor
 geometry; the runtime reconciliation owns the workspace→monitor binding. No desktop
 tool writes either file — they are installed read-only from the Nix store, so any
 tool that saves by writing them cannot work on this system.
 
-#### Scenario: workspaces.conf regenerated with a stale connector name
+#### Scenario: workspaces.lua regenerated with a stale connector name
 
-- **WHEN** `workspaces.conf` pins workspaces 1–7 to a connector name that does not match
+- **WHEN** `workspaces.lua` pins workspaces 1–7 to a connector name that does not match
   the currently connected external monitor
 - **THEN** the runtime reconciliation SHALL still place workspaces 1–7 on the connected
   external monitor
@@ -98,7 +98,7 @@ tool that saves by writing them cannot work on this system.
 #### Scenario: configuration files are not writable from the desktop
 
 - **WHEN** a desktop tool attempts to persist monitor geometry by writing
-  `monitors.conf` or `workspaces.conf`
+  `monitors.lua` or `workspaces.lua`
 - **THEN** the write SHALL fail, because both are read-only Nix store symlinks
 - **AND** monitor geometry SHALL be changed only by editing the declarative
   configuration in the repository and rebuilding

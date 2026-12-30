@@ -111,10 +111,10 @@ with the scale that will be used instead, before the user selects it.
 
 Selecting a resolution SHALL change that monitor's mode at runtime only.
 
-#### Scenario: apply dispatches a runtime keyword
+#### Scenario: apply sets a runtime monitor rule
 
 - **WHEN** the user selects a resolution for a monitor
-- **THEN** the system SHALL apply it via a runtime Hyprland `keyword monitor` command
+- **THEN** the system SHALL apply it at runtime with an `hl.monitor` rule sent through `hyprctl eval`
 
 #### Scenario: position and scale are preserved
 

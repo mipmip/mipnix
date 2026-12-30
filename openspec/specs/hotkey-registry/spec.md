@@ -95,7 +95,7 @@ second spelling in the entry.
 #### Scenario: One declaration, five spellings
 
 - **WHEN** an entry declares modifiers `super` and `shift` with key `Return`
-- **THEN** the Hyprland output SHALL read `$mainMod SHIFT, RETURN`
+- **THEN** the Hyprland output SHALL read `mainMod .. " + SHIFT + RETURN"`
 - **AND** the gnome and myhotkeys output SHALL read `<Shift><Super>Return`
 - **AND** the ghostty output SHALL read `super+shift+enter`
 - **AND** the keyb output SHALL read a human-readable combination naming Super,

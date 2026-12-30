@@ -27,7 +27,7 @@ Mipbar SHALL start automatically with Hyprland, replacing ashell.
 #### Scenario: hyprland starts
 
 WHEN Hyprland starts
-THEN mipbar SHALL be launched via `exec-once`
+THEN mipbar SHALL be launched from the `hyprland.start` handler in `autostart.lua`
 AND ashell SHALL NOT be launched
 
 ### Requirement: dev-workflow

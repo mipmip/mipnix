@@ -5,7 +5,7 @@
 A polkit authentication agent SHALL run in the Hyprland graphical session so
 polkit-mediated authentication requests can be presented to the user. The agent
 (`hyprpolkitagent`) SHALL be launched directly from the session environment via
-`exec-once` rather than its systemd user unit, and the static `autostart.conf`
+the `hyprland.start` handler rather than its systemd user unit, and the static `autostart.lua`
 SHALL reference a stable PATH wrapper name rather than a nix-store path, so the
 configuration survives package updates.
 
@@ -39,13 +39,13 @@ agent SHALL be `hyprpolkitagent`, started at session start.
 ### Requirement: agent-launched-directly-not-via-systemd-unit
 
 The agent SHALL be launched directly from the Hyprland session environment (via
-`exec-once`), NOT via its systemd user unit, because the Qt6 agent crashes under
+the `hyprland.start` handler), NOT via its systemd user unit, because the Qt6 agent crashes under
 the unit's restricted environment.
 
-#### Scenario: launched via exec-once with session environment
+#### Scenario: launched at session start with session environment
 
 - **WHEN** the session autostart runs the agent
-- **THEN** it SHALL be started with `exec-once` so it inherits the session
+- **THEN** it SHALL be started from the `hyprland.start` handler so it inherits the session
   environment (`WAYLAND_DISPLAY`, `DISPLAY`, session D-Bus), under which it runs
   correctly
 
@@ -59,13 +59,13 @@ the unit's restricted environment.
 
 ### Requirement: no-hardcoded-store-path-in-static-config
 
-The static Hyprland `autostart.conf` SHALL NOT contain a nix-store path for the
+The static Hyprland `autostart.lua` SHALL NOT contain a nix-store path for the
 agent binary. Because the package ships only a `libexec` binary (no `bin/`), a
-PATH wrapper SHALL be provided so `autostart.conf` can reference a stable name.
+PATH wrapper SHALL be provided so `autostart.lua` can reference a stable name.
 
 #### Scenario: stable wrapper name in autostart
 
-- **WHEN** `autostart.conf` launches the agent
+- **WHEN** `autostart.lua` launches the agent
 - **THEN** it SHALL invoke a stable command name (`hyprpolkitagent-start`)
   provided on PATH by the home-manager module, which execs the package's
   `libexec` binary — so the config survives package updates without edits

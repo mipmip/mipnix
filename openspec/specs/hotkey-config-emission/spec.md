@@ -10,41 +10,45 @@ artefact.
 
 ### Requirement: Hyprland bindings are generated from the registry
 
-`hypr/binds.conf` SHALL be generated from the registry entries targeting
+`hypr/binds.lua` SHALL be generated from the registry entries targeting
 Hyprland. The file SHALL NOT be maintained by hand.
 
 The generator SHALL support the bind variants the current configuration uses:
 the plain `bind`, the repeating and locked `bindel` used for volume and
-brightness, and `bindm` for mouse bindings. An entry SHALL declare which variant
-it needs, defaulting to `bind`.
+brightness, `bindl` for locked bindings, and `bindm` for mouse bindings. An entry
+SHALL declare which variant it needs, defaulting to `bind`. The generator SHALL
+render the variant as the options table of `hl.bind`.
 
-The `$mainMod` indirection SHALL be preserved in the output rather than expanded
+The `mainMod` indirection SHALL be preserved in the output rather than expanded
 to `SUPER`, so the generated file reads like Hyprland configuration.
 
 #### Scenario: A generated bind line
 
 - **WHEN** an entry targets Hyprland with modifiers `super`, key `Q` and action
-  `killactive,`
-- **THEN** the generated file SHALL contain `bind = $mainMod, Q, killactive,`
+  `hl.dsp.window.close()`
+- **THEN** the generated file SHALL contain
+  `hl.bind(mainMod .. " + Q", hl.dsp.window.close())`
 
 #### Scenario: A repeating binding
 
 - **WHEN** an entry declares the `bindel` variant
-- **THEN** the generated line SHALL use `bindel` rather than `bind`
+- **THEN** the generated `hl.bind` call SHALL carry
+  `{ locked = true, repeating = true }`
 - **AND** the key SHALL repeat while held, as it does today
 
 #### Scenario: Every existing binding survives the move
 
-- **WHEN** the generated file is compared with the current hand-written
-  `binds.conf`
-- **THEN** every binding present today SHALL be present in the generated file
-- **AND** each SHALL bind the same key to the same dispatcher and arguments
+- **WHEN** the generated file is compared with the registry entries targeting
+  Hyprland
+- **THEN** every entry SHALL be present in the generated file
+- **AND** each SHALL bind the declared key to the declared dispatcher and
+  arguments
 
 ### Requirement: Explanatory comments reach the generated Hyprland file
 
 An entry SHALL be able to carry a note, and the generator SHALL emit that note
-as a comment above the generated line. The reasoning currently written in
-`binds.conf`, such as why the lock binding resolves to hyprlock directly and why
+as a comment above the generated line. The reasoning behind a
+binding, such as why the lock binding resolves to hyprlock directly and why
 the suspend binding does not lock first, SHALL still be readable in the
 generated file.
 
@@ -57,8 +61,7 @@ generated file.
 #### Scenario: Reasoning is not lost in the move
 
 - **WHEN** the generated file is read while debugging Hyprland
-- **THEN** the explanations that the hand-written file carries today SHALL be
-  present
+- **THEN** the explanations carried by the registry notes SHALL be present
 
 ### Requirement: tmux bindings come from the registry
 

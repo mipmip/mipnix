@@ -14,7 +14,7 @@ Walker SHALL be installed via the official home-manager `services.walker` module
 #### Scenario: walker not started from autostart
 
 - **WHEN** the Hyprland session starts
-- **THEN** `autostart.conf` SHALL NOT contain `exec-once = walker --gapplication-service`, and exactly one Walker service process SHALL run
+- **THEN** `autostart.lua` SHALL NOT start `walker --gapplication-service`, and exactly one Walker service process SHALL run
 
 ## REMOVED Requirements
 

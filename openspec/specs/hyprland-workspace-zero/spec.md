@@ -3,7 +3,7 @@
 ## Purpose
 
 Workspace 0 SHALL be a first-class, self-consistent workspace: the `MOD+0` keybind, the
-`workspaces.conf` declaration, and the mipbar "0" button SHALL all refer to the same
+`workspaces.lua` declaration, and the mipbar "0" button SHALL all refer to the same
 workspace id (0), and the mipbar "0" button SHALL show app icons for windows on it just
 like every other workspace button.
 
@@ -11,7 +11,7 @@ like every other workspace button.
 
 ### Requirement: workspace-zero-identity-consistency
 
-The workspace reachable via the `MOD+0` keybind, the workspace declared in `workspaces.conf`, and the workspace previewed by the mipbar "0" button SHALL all refer to the same workspace id (0).
+The workspace reachable via the `MOD+0` keybind, the workspace declared in `workspaces.lua`, and the workspace previewed by the mipbar "0" button SHALL all refer to the same workspace id (0).
 
 #### Scenario: switching to workspace 0
 
