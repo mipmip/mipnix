@@ -17,6 +17,16 @@ inputs,
 
         ${inputs.self.lib.hotkeys.toHyprland inputs.self.hotkeys}
       '';
+
+      # All Lua files Hyprland loads via require() must live in the same
+      # store directory. When Hyprland resolves the hyprland.lua symlink,
+      # Lua's require() searches that resolved directory, not ~/.config/hypr,
+      # so a binds.lua in a separate store path would not be found.
+      hyprConfig = pkgs.runCommand "hypr-config" { } ''
+        mkdir -p $out
+        cp -r ${./hypr}/. $out/
+        cp ${bindsLua} $out/binds.lua
+      '';
     in
     {
 
@@ -39,14 +49,13 @@ inputs,
 
     home.file = {
       ".config/hypr" = {
-        source = ./hypr;
+        source = hyprConfig;
         recursive = true;
       };
       ".config/hypr/scripts" = {
         source = ./scripts;
         recursive = true;
       };
-      ".config/hypr/binds.lua".source = bindsLua;
       ".config/uwsm/env".text = ''
         export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"
         export HYPRSHOT_DIR="$HOME/Afbeeldingen/Schermafbeeldingen"
