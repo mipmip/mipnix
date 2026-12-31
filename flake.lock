@@ -164,6 +164,26 @@
         "type": "github"
       }
     },
+    "blast-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798661440,
+        "narHash": "sha256-vMRavgDWw8WAErU9206LHj6ThvUxah0118l784SIVi8=",
+        "owner": "mipmip",
+        "repo": "blast-flake",
+        "rev": "5d6b56579ecf5ea5767c2ae089834ced4f9e5f47",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mipmip",
+        "repo": "blast-flake",
+        "type": "github"
+      }
+    },
     "bmc": {
       "inputs": {
         "nixpkgs": "nixpkgs_4"
@@ -2064,6 +2084,7 @@
         "beandex": "beandex",
         "beans-listmod": "beans-listmod",
         "beans-nvim": "beans-nvim",
+        "blast-flake": "blast-flake",
         "bmc": "bmc",
         "chatcms": "chatcms",
         "chatcms-www": "chatcms-www",

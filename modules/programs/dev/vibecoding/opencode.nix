@@ -97,10 +97,10 @@
           "opencode-browser@latest"
           "${inputs.opencode-beans.packages.${pkgs.stdenv.hostPlatform.system}.default}/plugins/beans-stats"
           "${inputs.opencode-openspec-sidepanel.packages.${pkgs.stdenv.hostPlatform.system}.default}/plugins/openspec-stats"
-          {
-            package = "@mellena1/opencode-go-usage@latest";
-            options.apiKey = "{file:{env:XDG_RUNTIME_DIR}/opencode-go-key}";
-          }
+          # {
+          #   package = "@mellena1/opencode-go-usage@latest";
+          #   options.apiKey = "{file:{env:XDG_RUNTIME_DIR}/opencode-go-key}";
+          # }
         ];
 
         # opencode starts one MCP client per open workspace. @browsermcp/mcp
